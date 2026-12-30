@@ -16,18 +16,19 @@ dependencies {
     implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
 }
 
-// The compact repository stores the data payload in a zip. The first build
-// expands it into src/main/resources; full source archives already include it.
+// The baseline worldgen payload and current assets are stored as small,
+// versioned bundles. The second archive overlays updated metadata and assets.
 tasks.register("extractWorldgenResources") {
-    def archive = layout.projectDirectory.file("worldgen-resources.zip")
+    def resourceArchives = ["worldgen-resources.zip", "godcraftisles-resources.zip"]
     def outputDir = layout.projectDirectory.dir("src/main/resources")
-    inputs.file(archive)
+    inputs.files(resourceArchives.collect { layout.projectDirectory.file(it) })
     outputs.dir(outputDir)
 
     doLast {
-        if (!file("src/main/resources/fabric.mod.json").exists()) {
+        delete(outputDir)
+        resourceArchives.each { archiveName ->
             copy {
-                from zipTree(archive)
+                from zipTree(file(archiveName))
                 into outputDir
             }
         }

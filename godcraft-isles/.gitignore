@@ -7,11 +7,21 @@ out/
 .idea/
 *.iml
 .vscode/
-*.swp
+.project
+.classpath
+.settings/
 
 # OS
 .DS_Store
 Thumbs.db
+desktop.ini
 
-# Minecraft run data
+# Local run data
 run/
+logs/
+crash-reports/
+saves/
+options.txt
+
+# Generated from the resource bundles during the build.
+src/main/resources/
