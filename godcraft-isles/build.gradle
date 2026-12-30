@@ -1,0 +1,62 @@
+plugins {
+    id 'net.fabricmc.fabric-loom' version "${loom_version}"
+}
+
+loom {
+    mods {
+        "godcraftisles" {
+            sourceSet sourceSets.main
+        }
+    }
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${project.minecraft_version}"
+    implementation "net.fabricmc:fabric-loader:${project.loader_version}"
+    implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+}
+
+// The compact repository stores the data payload in a zip. The first build
+// expands it into src/main/resources; full source archives already include it.
+tasks.register("extractWorldgenResources") {
+    def archive = layout.projectDirectory.file("worldgen-resources.zip")
+    def outputDir = layout.projectDirectory.dir("src/main/resources")
+    inputs.file(archive)
+    outputs.dir(outputDir)
+
+    doLast {
+        if (!file("src/main/resources/fabric.mod.json").exists()) {
+            copy {
+                from zipTree(archive)
+                into outputDir
+            }
+        }
+    }
+}
+
+tasks.named("processResources").configure {
+    dependsOn(tasks.named("extractWorldgenResources"))
+}
+
+processResources {
+    def modVersion = project.mod_version
+    inputs.property "version", modVersion
+
+    filesMatching("fabric.mod.json") {
+        expand "version": modVersion
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.release = 25
+}
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_25
+    targetCompatibility = JavaVersion.VERSION_25
+    withSourcesJar()
+}
+
+base {
+    archivesName = "godcraft-isles"
+}
