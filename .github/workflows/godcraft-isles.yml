@@ -1,0 +1,49 @@
+name: Build Godcraft Isles
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'godcraft-isles/**'
+      - '.github/workflows/godcraft-isles.yml'
+  pull_request:
+    paths:
+      - 'godcraft-isles/**'
+      - '.github/workflows/godcraft-isles.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java 25
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+
+      - name: Set up Gradle 9.9.4
+        uses: gradle/actions/setup-gradle@v6
+        with:
+          gradle-version: '9.9.4'
+
+      - name: Validate data resources
+        working-directory: godcraft-isles
+        run: python3 scripts/validate_resources.py
+
+      - name: Build mod
+        working-directory: godcraft-isles
+        run: gradle build --no-daemon
+
+      - name: Upload mod jar
+        uses: actions/upload-artifact@v4
+        with:
+          name: godcraft-isles-${{ github.sha }}
+          path: godcraft-isles/build/libs/*.jar
+          if-no-files-found: error
