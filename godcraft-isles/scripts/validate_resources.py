@@ -107,14 +107,17 @@ else:
 
 item_ids = [
     "spawn_wand", "heal_wand", "nourish_wand", "flight_wand", "teleport_wand",
-    "clear_sky_wand", "rain_wand", "platform_wand", "light_wand", "tree_wand", "water_wand", "settlement_wand", "territory_wand", "diplomacy_wand", "terraform_wand",
+    "clear_sky_wand", "rain_wand", "platform_wand", "light_wand", "tree_wand", "water_wand", "settlement_wand", "territory_wand", "diplomacy_wand", "terraform_wand", "undo_wand",
 ]
 for item_id in item_ids:
-    for required in (
+    required_assets = [
         f"assets/godcraftisles/items/{item_id}.json",
         f"assets/godcraftisles/models/item/{item_id}.json",
-        f"assets/godcraftisles/textures/item/{item_id}.png",
-    ):
+    ]
+    # Undo Wand deliberately reuses Minecraft clock artwork.
+    if item_id != "undo_wand":
+        required_assets.append(f"assets/godcraftisles/textures/item/{item_id}.png")
+    for required in required_assets:
         if required not in files:
             errors.append(f"Missing required item asset: {required}")
     if f"item.godcraftisles.{item_id}" not in (json_data.get("assets/godcraftisles/lang/en_us.json") or {}):
@@ -127,6 +130,9 @@ required_sources = [
     "src/main/java/dev/godcraftisles/items/SpawnWandItem.java",
     "src/main/java/dev/godcraftisles/items/GodToolItem.java",
     "src/main/java/dev/godcraftisles/items/GodcraftTerritories.java",
+    "src/main/java/dev/godcraftisles/tools/GodcraftEditEngine.java",
+    "src/main/java/dev/godcraftisles/tools/GodcraftNatureTools.java",
+    "src/main/java/dev/godcraftisles/items/GodcraftNatureWandItem.java",
     "src/main/java/dev/godcraftisles/client/IslandSettingsScreen.java",
     "src/main/java/dev/godcraftisles/client/GodcraftIslesClient.java",
 ]
@@ -146,7 +152,7 @@ if tool_path.is_file():
     tool_code = tool_path.read_text(encoding="utf-8")
     for token in (
         "HEAL", "NOURISH", "FLIGHT", "TELEPORT", "CLEAR_SKY", "RAIN",
-        "PLATFORM", "LIGHT", "TREE", "WATER", "SETTLEMENT", "TERRITORY", "DIPLOMACY", "EntityTypes.VILLAGER.spawn",
+        "PLATFORM", "LIGHT", "TREE", "WATER", "ARCHITECT", "SHAPER", "UNDO", "SETTLEMENT", "TERRITORY", "DIPLOMACY", "EntityTypes.VILLAGER.spawn",
         "GodcraftTerritories.get(serverLevel)", "Level.OVERWORLD", "serverPlayer.getTeam()", "playerTeam.getName()", "team:", "territory.other_team", "territory.other_player", "cycleDiplomacy",
         "Blocks.OAK_PLANKS", "Blocks.BELL", "Blocks.COMPOSTER", "Blocks.BARREL", "Blocks.LECTERN", "Blocks.SMITHING_TABLE", "workstations[i]", "Heightmap.Types.MOTION_BLOCKING_NO_LEAVES", "Blocks.DIRT_PATH", "buildPath", "Blocks.OAK_STAIRS", "terraformArea", "case TERRAFORM", "instanceof ServerLevel",
         "serverLevel.setBlockAndUpdate", "serverLevel.mayInteract(player, placePos)",
@@ -169,7 +175,7 @@ if tabs_path.is_file():
     for java_name in (
         "SPAWN_WAND", "HEAL_WAND", "NOURISH_WAND", "FLIGHT_WAND", "TELEPORT_WAND",
         "CLEAR_SKY_WAND", "RAIN_WAND", "PLATFORM_WAND", "LIGHT_WAND", "TREE_WAND",
-        "SETTLEMENT_WAND", "TERRITORY_WAND", "DIPLOMACY_WAND", "TERRAFORM_WAND",
+        "SETTLEMENT_WAND", "TERRITORY_WAND", "DIPLOMACY_WAND", "TERRAFORM_WAND", "UNDO_WAND",
     ):
         if f"output.accept(GodcraftItems.{java_name})" not in tabs_code:
             errors.append(f"God Tools creative tab is missing {java_name}")
@@ -183,6 +189,64 @@ if territory_path.is_file():
         if token not in territory_code:
             errors.append(f"Territory data source is missing persistence behavior: {token}")
 
+edit_engine_path = ROOT / "src/main/java/dev/godcraftisles/tools/GodcraftEditEngine.java"
+if edit_engine_path.is_file():
+    edit_engine = edit_engine_path.read_text(encoding="utf-8")
+    for token in (
+        "MAX_BLOCK_EDITS", "MAX_UNDO_OPERATIONS", "MAX_HISTORY_PLAYERS",
+        "MAX_UNDO_BLOCKS_PER_PLAYER", "cycleArchitectMode", "cycleShaperMode",
+        "buildArchitect", "shapeTerrain", "applyNaturePlan", "undoLast",
+        "edit.getValue().canSurvive(level, edit.getKey())",
+        "targetY < currentY", "isNaturalBlock(level.getBlockState(new BlockPos(x, targetY, z)))",
+        "isEditablePosition", "rollback(level, applied)",
+        "level.mayInteract(player, pos)", "level.hasChunkAt(pos)",
+        "level.getWorldBorder().isWithinBounds(pos)", "level.getBlockEntity(pos)",
+        "before.hasBlockEntity()", "after.hasBlockEntity()",
+        "selected instanceof FallingBlock",
+        "Never leave a partially-built platform",
+    ):
+        if token not in edit_engine:
+            errors.append(f"God Tools edit engine is missing safety behavior: {token}")
+    if "history.addLast(new UndoEntry(new WeakReference<>(level), List.copyOf(applied)))" not in edit_engine:
+        errors.append("God Tools edit engine does not record successful edits for undo.")
+    nature_apply_start = edit_engine.find("public static int applyNaturePlan(")
+    nature_apply_end = edit_engine.find("public static int undoLast(", nature_apply_start)
+    nature_apply = edit_engine[nature_apply_start:nature_apply_end]
+    if "state.canSurvive(level, pos)" not in nature_apply:
+        errors.append("Nature presets must validate sapling/light support before applying.")
+    generic_apply_start = edit_engine.find("private static int apply(")
+    generic_apply_end = edit_engine.find("private static boolean isEditablePosition(", generic_apply_start)
+    generic_apply = edit_engine[generic_apply_start:generic_apply_end]
+    if "after.canSurvive(level, pos)" in generic_apply:
+        errors.append("The generic edit path must allow Shaper support blocks planned in the same operation.")
+else:
+    errors.append("Missing God Tools edit engine source.")
+
+nature_path = ROOT / "src/main/java/dev/godcraftisles/tools/GodcraftNatureTools.java"
+if nature_path.is_file():
+    nature_code = nature_path.read_text(encoding="utf-8")
+    for token in (
+        "MAX_GROVE_PLACEMENTS", "MAX_LIGHT_PLACEMENTS",
+        "level.hasChunkAt(new BlockPos(px, clicked.getY(), pz))",
+        "ground.getY() < level.getMinY()", "GodcraftEditEngine.applyNaturePlan",
+        "isPlantableGround", "Blocks.CHERRY_SAPLING", "Blocks.SEA_LANTERN",
+        "Blocks.SHROOMLIGHT", "x += 4", "isFaceSturdy(level, supportPos, Direction.UP)",
+    ):
+        if token not in nature_code:
+            errors.append(f"Nature tools are missing safe preset behavior: {token}")
+
+nature_wand_path = ROOT / "src/main/java/dev/godcraftisles/items/GodcraftNatureWandItem.java"
+if nature_wand_path.is_file():
+    nature_wand_code = nature_wand_path.read_text(encoding="utf-8")
+    for token in ("player.getAbilities().instabuild", "message.godcraftisles.operation.cancelled",
+                  "message.godcraftisles.operation.empty"):
+        if token not in nature_wand_code:
+            errors.append(f"Nature wand is missing required feedback or permission check: {token}")
+
+if tool_path.is_file():
+    for token in ("message.godcraftisles.undo.pending", "message.godcraftisles.undo.stale"):
+        if token not in tool_code:
+            errors.append(f"Undo Wand is missing a required recovery message: {token}")
 island_screen_path = ROOT / "src/main/java/dev/godcraftisles/client/IslandSettingsScreen.java"
 if island_screen_path.is_file():
     island_code = island_screen_path.read_text(encoding="utf-8")
@@ -209,4 +273,4 @@ if errors:
         print(f" - {error}")
     raise SystemExit(1)
 
-print(f"Resource validation passed: {len(json_data)} JSON files; custom island setup, upgraded settlements, terrain tools, and faction systems verified.")
+print(f"Resource validation passed: {len(json_data)} JSON files; island setup, settlements, validated God Tools, undo assets, and faction systems verified.")
