@@ -134,6 +134,11 @@ public final class GodcraftEditEngine {
                 }
             }
         }
+        // Architect structures are placed in open air, so reject materials that cannot
+        // survive at every planned position before the shared edit engine starts.
+        for (Map.Entry<BlockPos, BlockState> edit : plan.edits.entrySet()) {
+            if (!edit.getValue().canSurvive(level, edit.getKey())) return -1;
+        }
         return apply(level, player, plan);
     }
 
@@ -174,6 +179,9 @@ public final class GodcraftEditEngine {
 
                 targetY = Math.max(currentY - 3, Math.min(currentY + 3, targetY));
                 if (targetY == currentY) continue;
+                // Lowering must land on real natural terrain, not an underground cave-air pocket.
+                if (targetY < currentY
+                        && !isNaturalBlock(level.getBlockState(new BlockPos(x, targetY, z)))) continue;
                 if (!columnIsSafe(level, player, x, z, currentY, targetY)) continue;
 
                 BlockState surface = level.getBlockState(currentTop);
