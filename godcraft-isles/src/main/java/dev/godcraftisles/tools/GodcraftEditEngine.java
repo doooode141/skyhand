@@ -47,6 +47,10 @@ public final class GodcraftEditEngine {
 
     private static final class EditPlan {
         private final LinkedHashMap<BlockPos, BlockState> edits = new LinkedHashMap<>();
+        private boolean blocked;
+
+        void block() { blocked = true; }
+        boolean isBlocked() { return blocked; }
 
         void put(BlockPos position, BlockState state) {
             edits.put(position.immutable(), state);
@@ -220,8 +224,16 @@ public final class GodcraftEditEngine {
     }
 
     private static void addIfEmpty(ServerLevel level, EditPlan plan, BlockPos pos, BlockState state) {
-        if (plan.size() >= MAX_BLOCK_EDITS || !level.hasChunkAt(pos)) return;
-        if (level.getBlockState(pos).isAir()) plan.put(pos, state);
+        if (plan.size() >= MAX_BLOCK_EDITS || !level.hasChunkAt(pos)) {
+            plan.block();
+            return;
+        }
+        if (level.getBlockState(pos).isAir()) {
+            plan.put(pos, state);
+        } else {
+            // Never leave a partially-built platform, bridge or wall.
+            plan.block();
+        }
     }
 
     private static int averageNeighborHeight(ServerLevel level, int x, int z, int fallback) {
@@ -263,6 +275,7 @@ public final class GodcraftEditEngine {
     }
 
     private static int apply(ServerLevel level, ServerPlayer player, EditPlan plan) {
+        if (plan.isBlocked()) return -1;
         if (plan.size() == 0) return 0;
         if (plan.size() > MAX_BLOCK_EDITS) return -1;
 
