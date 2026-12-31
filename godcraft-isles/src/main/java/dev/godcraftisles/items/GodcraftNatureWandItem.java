@@ -38,8 +38,17 @@ public final class GodcraftNatureWandItem extends Item {
         BlockPos clicked = context.getClickedPos();
         int count = grove ? GodcraftNatureTools.plantGrove(level, player, clicked)
                 : GodcraftNatureTools.placeLighting(level, player, clicked);
+        if (count < 0) {
+            player.sendSystemMessage(Component.translatable("message.godcraftisles.operation.cancelled"), true);
+            return InteractionResult.FAIL;
+        }
+        if (count == 0) {
+            player.sendSystemMessage(Component.translatable(
+                    "message.godcraftisles.operation.empty"), true);
+            return InteractionResult.FAIL;
+        }
         player.sendSystemMessage(Component.translatable(
                 grove ? "message.godcraftisles.grove.planted" : "message.godcraftisles.light.placed", count), true);
-        return count > 0 ? InteractionResult.SUCCESS : InteractionResult.FAIL;
+        return InteractionResult.SUCCESS;
     }
 }
