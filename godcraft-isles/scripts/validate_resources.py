@@ -196,6 +196,8 @@ if edit_engine_path.is_file():
         "MAX_BLOCK_EDITS", "MAX_UNDO_OPERATIONS", "MAX_HISTORY_PLAYERS",
         "MAX_UNDO_BLOCKS_PER_PLAYER", "cycleArchitectMode", "cycleShaperMode",
         "buildArchitect", "shapeTerrain", "applyNaturePlan", "undoLast",
+        "edit.getValue().canSurvive(level, edit.getKey())",
+        "targetY < currentY", "isNaturalBlock(level.getBlockState(new BlockPos(x, targetY, z)))",
         "isEditablePosition", "rollback(level, applied)",
         "level.mayInteract(player, pos)", "level.hasChunkAt(pos)",
         "level.getWorldBorder().isWithinBounds(pos)", "level.getBlockEntity(pos)",
