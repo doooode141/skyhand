@@ -200,6 +200,7 @@ if edit_engine_path.is_file():
         "level.mayInteract(player, pos)", "level.hasChunkAt(pos)",
         "level.getWorldBorder().isWithinBounds(pos)", "level.getBlockEntity(pos)",
         "before.hasBlockEntity()", "after.hasBlockEntity()",
+        "!after.canSurvive(level, pos)", "selected instanceof FallingBlock",
         "Never leave a partially-built platform",
     ):
         if token not in edit_engine:
