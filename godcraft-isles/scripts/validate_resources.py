@@ -141,7 +141,7 @@ if tool_path.is_file():
     tool_code = tool_path.read_text(encoding="utf-8")
     for token in (
         "HEAL", "NOURISH", "FLIGHT", "TELEPORT", "CLEAR_SKY", "RAIN",
-        "PLATFORM", "LIGHT", "TREE", "WATER", "SETTLEMENT", "EntityType.VILLAGER.spawn",
+        "PLATFORM", "LIGHT", "TREE", "WATER", "SETTLEMENT", "EntityTypes.VILLAGER.spawn",
         "Blocks.OAK_PLANKS", "Blocks.BELL", "instanceof ServerLevel",
         "serverLevel.setBlockAndUpdate", "serverLevel.mayInteract(player, placePos)",
     ):
