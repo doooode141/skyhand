@@ -226,10 +226,14 @@ nature_wand_path = ROOT / "src/main/java/dev/godcraftisles/items/GodcraftNatureW
 if nature_wand_path.is_file():
     nature_wand_code = nature_wand_path.read_text(encoding="utf-8")
     for token in ("player.getAbilities().instabuild", "message.godcraftisles.operation.cancelled",
-                  "message.godcraftisles.operation.empty", "message.godcraftisles.undo.pending",
-                  "message.godcraftisles.undo.stale"):
+                  "message.godcraftisles.operation.empty"):
         if token not in nature_wand_code:
             errors.append(f"Nature wand is missing required feedback or permission check: {token}")
+
+if tool_path.is_file():
+    for token in ("message.godcraftisles.undo.pending", "message.godcraftisles.undo.stale"):
+        if token not in tool_code:
+            errors.append(f"Undo Wand is missing a required recovery message: {token}")
 island_screen_path = ROOT / "src/main/java/dev/godcraftisles/client/IslandSettingsScreen.java"
 if island_screen_path.is_file():
     island_code = island_screen_path.read_text(encoding="utf-8")
