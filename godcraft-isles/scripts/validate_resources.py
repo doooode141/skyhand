@@ -218,7 +218,7 @@ if nature_path.is_file():
         "level.hasChunkAt(new BlockPos(px, clicked.getY(), pz))",
         "ground.getY() < level.getMinY()", "GodcraftEditEngine.applyNaturePlan",
         "isPlantableGround", "Blocks.CHERRY_SAPLING", "Blocks.SEA_LANTERN",
-        "Blocks.SHROOMLIGHT", "x += 4",
+        "Blocks.SHROOMLIGHT", "x += 4", "isFaceSturdy(level, supportPos, Direction.UP)",
     ):
         if token not in nature_code:
             errors.append(f"Nature tools are missing safe preset behavior: {token}")
