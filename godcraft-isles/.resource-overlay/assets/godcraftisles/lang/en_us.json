@@ -29,5 +29,10 @@
   "item.godcraftisles.tree_wand": "Tree Wand",
   "item.godcraftisles.water_wand": "Water Wand",
   "message.godcraftisles.settlement": "Settlement created: %s villagers spawned.",
-  "item.godcraftisles.settlement_wand": "Settlement Wand"
+  "item.godcraftisles.settlement_wand": "Settlement Wand",
+  "message.godcraftisles.territory.claimed": "Claimed chunk %s as your territory.",
+  "message.godcraftisles.territory.released": "Released chunk %s from your territory.",
+  "message.godcraftisles.territory.other": "That chunk is already claimed by another islander.",
+  "message.godcraftisles.territory.overworld": "Territory claims only work in the Overworld.",
+  "item.godcraftisles.territory_wand": "Territory Wand"
 }

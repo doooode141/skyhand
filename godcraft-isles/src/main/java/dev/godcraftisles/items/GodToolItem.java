@@ -26,7 +26,8 @@ public final class GodToolItem extends Item {
         LIGHT,
         TREE,
         WATER,
-        SETTLEMENT
+        SETTLEMENT,
+        TERRITORY
     }
 
     private final Action action;
@@ -134,6 +135,22 @@ public final class GodToolItem extends Item {
                 int villagers = buildSettlement(serverLevel, serverPlayer, clicked);
                 yield message(serverPlayer, "message.godcraftisles.settlement", InteractionResult.SUCCESS,
                         Integer.toString(villagers));
+            }
+            case TERRITORY -> {
+                if (serverLevel.dimension() != net.minecraft.world.level.Level.OVERWORLD) {
+                    yield message(serverPlayer, "message.godcraftisles.territory.overworld", InteractionResult.FAIL);
+                }
+                int chunkX = clicked.getX() >> 4;
+                int chunkZ = clicked.getZ() >> 4;
+                GodcraftTerritories territories = GodcraftTerritories.get(serverLevel);
+                GodcraftTerritories.ClaimResult result = territories.toggleClaim(chunkX, chunkZ, serverPlayer.getUUID());
+                yield switch (result) {
+                    case CLAIMED -> message(serverPlayer, "message.godcraftisles.territory.claimed", InteractionResult.SUCCESS,
+                            chunkX + ", " + chunkZ);
+                    case RELEASED -> message(serverPlayer, "message.godcraftisles.territory.released", InteractionResult.SUCCESS,
+                            chunkX + ", " + chunkZ);
+                    case OWNED_BY_OTHER -> message(serverPlayer, "message.godcraftisles.territory.other", InteractionResult.FAIL);
+                };
             }
         };
     }

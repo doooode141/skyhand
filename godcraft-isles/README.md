@@ -35,6 +35,10 @@ Block placement is performed by the server and checks build interaction permissi
 
 The Settlement Wand creates up to four small oak huts around the clicked point, leaves existing blocks untouched, places a central bell when its target is free, and attempts to spawn one vanilla villager inside each hut. The villagers use Minecraft's normal villager AI; this is the first basic settlement layer, not yet a custom economy or faction system. Use it on reasonably flat land in Creative mode.
 
+### Stage 5 — Persistent Territories
+
+The Territory Wand claims the Overworld chunk containing the clicked block for the current player. Right-clicking the same chunk again releases it. A chunk already held by another player cannot be taken over with this wand. Claims are stored in world SavedData and survive save/reload. This is the foundation for later faction ownership and diplomacy; it does not yet create factions or simulate conflict.
+
 ## Toolchain pins
 
 | Component | Version |
@@ -57,11 +61,12 @@ A local resource validator is available:
 ## Install and test
 
 1. Install Fabric Loader for Minecraft 26.3.
-2. Put `godcraft-isles-0.4.0.jar` and a matching Fabric API JAR in your mods folder.
+2. Put `godcraft-isles-0.5.0.jar` and a matching Fabric API JAR in your mods folder.
 3. Create a **new** world and select **Big Islands**.
 4. Find the **Godcraft Isles: God Tools** creative tab.
 5. Test the Spawn Wand with a spawn egg in your offhand. Right-click blocks with the other tools to use them.
 6. Try the Settlement Wand on flat land to create huts and spawn villagers.
+7. Use the Territory Wand to claim and release Overworld chunks.
 
 Existing chunks in existing worlds are not retroactively changed by world-generation settings.
 
@@ -71,8 +76,8 @@ Existing chunks in existing worlds are not retroactively changed by world-genera
 2. Spawn Wand.
 3. Ten god tools.
 4. Basic villager settlement (first layer complete; custom population/economy logic remains).
-5. Faction territories.
-6. Abstract, non-graphic faction diplomacy and conflict.
+5. Persistent player territories (first layer complete).
+6. Factions, diplomacy, and abstract non-graphic relationships.
 
 ## Current limitations
 

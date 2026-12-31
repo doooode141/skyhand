@@ -105,7 +105,7 @@ else:
 
 item_ids = [
     "spawn_wand", "heal_wand", "nourish_wand", "flight_wand", "teleport_wand",
-    "clear_sky_wand", "rain_wand", "platform_wand", "light_wand", "tree_wand", "water_wand", "settlement_wand",
+    "clear_sky_wand", "rain_wand", "platform_wand", "light_wand", "tree_wand", "water_wand", "settlement_wand", "territory_wand",
 ]
 for item_id in item_ids:
     for required in (
@@ -124,6 +124,7 @@ required_sources = [
     "src/main/java/dev/godcraftisles/items/GodcraftTabs.java",
     "src/main/java/dev/godcraftisles/items/SpawnWandItem.java",
     "src/main/java/dev/godcraftisles/items/GodToolItem.java",
+    "src/main/java/dev/godcraftisles/items/GodcraftTerritories.java",
 ]
 for relative in required_sources:
     if not (ROOT / relative).is_file():
@@ -141,7 +142,8 @@ if tool_path.is_file():
     tool_code = tool_path.read_text(encoding="utf-8")
     for token in (
         "HEAL", "NOURISH", "FLIGHT", "TELEPORT", "CLEAR_SKY", "RAIN",
-        "PLATFORM", "LIGHT", "TREE", "WATER", "SETTLEMENT", "EntityTypes.VILLAGER.spawn",
+        "PLATFORM", "LIGHT", "TREE", "WATER", "SETTLEMENT", "TERRITORY", "EntityTypes.VILLAGER.spawn",
+        "GodcraftTerritories.get(serverLevel)", "Level.OVERWORLD",
         "Blocks.OAK_PLANKS", "Blocks.BELL", "instanceof ServerLevel",
         "serverLevel.setBlockAndUpdate", "serverLevel.mayInteract(player, placePos)",
     ):
@@ -163,10 +165,17 @@ if tabs_path.is_file():
     for java_name in (
         "SPAWN_WAND", "HEAL_WAND", "NOURISH_WAND", "FLIGHT_WAND", "TELEPORT_WAND",
         "CLEAR_SKY_WAND", "RAIN_WAND", "PLATFORM_WAND", "LIGHT_WAND", "TREE_WAND", "WATER_WAND",
-        "SETTLEMENT_WAND",
+        "SETTLEMENT_WAND", "TERRITORY_WAND",
     ):
         if f"output.accept(GodcraftItems.{java_name})" not in tabs_code:
             errors.append(f"God Tools creative tab is missing {java_name}")
+
+territory_path = ROOT / "src/main/java/dev/godcraftisles/items/GodcraftTerritories.java"
+if territory_path.is_file():
+    territory_code = territory_path.read_text(encoding="utf-8")
+    for token in ("extends SavedData", "new SavedDataType<>", "getDataStorage().computeIfAbsent(TYPE)", "setDirty()", "Codec.STRING.listOf()"):
+        if token not in territory_code:
+            errors.append(f"Territory data source is missing persistence behavior: {token}")
 
 preset = json_data.get("data/minecraft/tags/worldgen/world_preset/normal.json")
 if not isinstance(preset, dict) or "godcraftisles:big_islands" not in preset.get("values", []):
@@ -178,4 +187,4 @@ if errors:
         print(f" - {error}")
     raise SystemExit(1)
 
-print(f"Resource validation passed: {len(json_data)} JSON files; Big Islands, Spawn Wand, {len(item_ids) - 2} God Tools, and Settlement Wand verified.")
+print(f"Resource validation passed: {len(json_data)} JSON files; Big Islands, Spawn Wand, {len(item_ids) - 3} God Tools, Settlement Wand, and persistent territories verified.")
