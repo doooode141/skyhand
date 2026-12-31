@@ -20,6 +20,7 @@ public final class GodcraftItems {
     public static final Item LIGHT_WAND = register("light_wand", GodToolItem.Action.LIGHT);
     public static final Item TREE_WAND = register("tree_wand", GodToolItem.Action.TREE);
     public static final Item WATER_WAND = register("water_wand", GodToolItem.Action.WATER);
+    public static final Item SETTLEMENT_WAND = register("settlement_wand", GodToolItem.Action.SETTLEMENT);
 
     private GodcraftItems() { }
 

@@ -21,6 +21,8 @@ def overlayDirectory = layout.projectDirectory.dir(".resource-overlay")
 def extractedResourcesDirectory = layout.projectDirectory.dir("src/main/resources")
 
 tasks.register("extractWorldgenResources", Sync) {
+    // Duplicate paths are intentional: the tracked overlay must replace older bundle copies.
+    duplicatesStrategy = DuplicatesStrategy.INCLUDE
     // Sync removes stale output files, then overlays the tracked current metadata/assets.
     resourceArchives.each { archive ->
         from(zipTree(archive))

@@ -27,5 +27,7 @@
   "item.godcraftisles.platform_wand": "Platform Wand",
   "item.godcraftisles.light_wand": "Light Wand",
   "item.godcraftisles.tree_wand": "Tree Wand",
-  "item.godcraftisles.water_wand": "Water Wand"
+  "item.godcraftisles.water_wand": "Water Wand",
+  "message.godcraftisles.settlement": "Settlement created: %s villagers spawned.",
+  "item.godcraftisles.settlement_wand": "Settlement Wand"
 }

@@ -4,8 +4,11 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -22,7 +25,8 @@ public final class GodToolItem extends Item {
         PLATFORM,
         LIGHT,
         TREE,
-        WATER
+        WATER,
+        SETTLEMENT
     }
 
     private final Action action;
@@ -126,7 +130,60 @@ public final class GodToolItem extends Item {
                 }
                 yield message(serverPlayer, "message.godcraftisles.no_space", InteractionResult.FAIL);
             }
+            case SETTLEMENT -> {
+                int villagers = buildSettlement(serverLevel, serverPlayer, clicked);
+                yield message(serverPlayer, "message.godcraftisles.settlement", InteractionResult.SUCCESS,
+                        Integer.toString(villagers));
+            }
         };
+    }
+
+
+    /** Builds four small, non-destructive huts and spawns one vanilla villager in each. */
+    private static int buildSettlement(ServerLevel level, ServerPlayer player, BlockPos origin) {
+        int villagers = 0;
+        int[][] homes = {{-6, -6}, {6, -6}, {-6, 6}, {6, 6}};
+
+        for (int[] home : homes) {
+            int centerX = home[0];
+            int centerZ = home[1];
+            int inwardWallX = centerX < 0 ? 2 : -2;
+
+            for (int x = -2; x <= 2; x++) {
+                for (int z = -2; z <= 2; z++) {
+                    boolean wall = Math.abs(x) == 2 || Math.abs(z) == 2;
+                    if (wall) {
+                        for (int y = 1; y <= 3; y++) {
+                            boolean doorway = x == inwardWallX && z == 0 && y <= 2;
+                            if (!doorway) {
+                                placeIfAir(level, player, origin.offset(centerX + x, y, centerZ + z),
+                                        Blocks.OAK_PLANKS.defaultBlockState());
+                            }
+                        }
+                    }
+                    placeIfAir(level, player, origin.offset(centerX + x, 4, centerZ + z),
+                            Blocks.OAK_PLANKS.defaultBlockState());
+                }
+            }
+
+            BlockPos villagerPos = origin.offset(centerX, 1, centerZ);
+            if (level.getBlockState(villagerPos).isAir()
+                    && level.getBlockState(villagerPos.above()).isAir()
+                    && level.mayInteract(player, villagerPos)) {
+                var villager = EntityType.VILLAGER.spawn(level, ItemStack.EMPTY, player, villagerPos,
+                        EntitySpawnReason.SPAWN_ITEM_USE, true, true);
+                if (villager != null) villagers++;
+            }
+        }
+
+        placeIfAir(level, player, origin.above(), Blocks.BELL.defaultBlockState());
+        return villagers;
+    }
+
+    private static boolean placeIfAir(ServerLevel level, ServerPlayer player, BlockPos pos, BlockState state) {
+        return level.getBlockState(pos).isAir()
+                && level.mayInteract(player, pos)
+                && level.setBlockAndUpdate(pos, state);
     }
 
     private static InteractionResult message(ServerPlayer player, String key, InteractionResult result) {

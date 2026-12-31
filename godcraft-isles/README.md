@@ -31,6 +31,10 @@ All tools are in the **Godcraft Isles: God Tools** creative tab and require Crea
 
 Block placement is performed by the server and checks build interaction permission. Platform placement never overwrites existing blocks. The remaining single-block tools also require an empty target space.
 
+### Stage 4 — Settlement Wand
+
+The Settlement Wand creates up to four small oak huts around the clicked point, leaves existing blocks untouched, places a central bell when its target is free, and attempts to spawn one vanilla villager inside each hut. The villagers use Minecraft's normal villager AI; this is the first basic settlement layer, not yet a custom economy or faction system. Use it on reasonably flat land in Creative mode.
+
 ## Toolchain pins
 
 | Component | Version |
@@ -53,10 +57,11 @@ A local resource validator is available:
 ## Install and test
 
 1. Install Fabric Loader for Minecraft 26.3.
-2. Put `godcraft-isles-0.3.0.jar` and a matching Fabric API JAR in your mods folder.
+2. Put `godcraft-isles-0.4.0.jar` and a matching Fabric API JAR in your mods folder.
 3. Create a **new** world and select **Big Islands**.
 4. Find the **Godcraft Isles: God Tools** creative tab.
 5. Test the Spawn Wand with a spawn egg in your offhand. Right-click blocks with the other tools to use them.
+6. Try the Settlement Wand on flat land to create huts and spawn villagers.
 
 Existing chunks in existing worlds are not retroactively changed by world-generation settings.
 
@@ -64,8 +69,8 @@ Existing chunks in existing worlds are not retroactively changed by world-genera
 
 1. Big Islands world generation.
 2. Spawn Wand.
-3. Ten god tools (current stage).
-4. Basic human settlement simulation.
+3. Ten god tools.
+4. Basic villager settlement (first layer complete; custom population/economy logic remains).
 5. Faction territories.
 6. Abstract, non-graphic faction diplomacy and conflict.
 
