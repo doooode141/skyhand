@@ -22,6 +22,7 @@ public final class GodcraftItems {
     public static final Item WATER_WAND = register("water_wand", GodToolItem.Action.WATER);
     public static final Item SETTLEMENT_WAND = register("settlement_wand", GodToolItem.Action.SETTLEMENT);
     public static final Item TERRITORY_WAND = register("territory_wand", GodToolItem.Action.TERRITORY);
+    public static final Item DIPLOMACY_WAND = register("diplomacy_wand", GodToolItem.Action.DIPLOMACY);
 
     private GodcraftItems() { }
 

@@ -27,7 +27,8 @@ public final class GodToolItem extends Item {
         TREE,
         WATER,
         SETTLEMENT,
-        TERRITORY
+        TERRITORY,
+        DIPLOMACY
     }
 
     private final Action action;
@@ -161,6 +162,36 @@ public final class GodToolItem extends Item {
                         }
                         yield message(serverPlayer, "message.godcraftisles.territory.other_player", InteractionResult.FAIL);
                     }
+                };
+            }
+            case DIPLOMACY -> {
+                if (serverLevel.dimension() != net.minecraft.world.level.Level.OVERWORLD) {
+                    yield message(serverPlayer, "message.godcraftisles.territory.overworld", InteractionResult.FAIL);
+                }
+                var playerTeam = serverPlayer.getTeam();
+                if (playerTeam == null) {
+                    yield message(serverPlayer, "message.godcraftisles.diplomacy.need_team", InteractionResult.FAIL);
+                }
+                int chunkX = clicked.getX() >> 4;
+                int chunkZ = clicked.getZ() >> 4;
+                GodcraftTerritories territories = GodcraftTerritories.get(serverLevel);
+                String targetOwner = territories.getOwner(chunkX, chunkZ);
+                String targetFaction = targetOwner != null && targetOwner.startsWith("team:")
+                        ? targetOwner.substring("team:".length())
+                        : "";
+                GodcraftTerritories.DiplomacyResult result =
+                        territories.cycleDiplomacy(chunkX, chunkZ, playerTeam.getName());
+                yield switch (result) {
+                    case ALLY -> message(serverPlayer, "message.godcraftisles.diplomacy.ally",
+                            InteractionResult.SUCCESS, targetFaction);
+                    case RIVAL -> message(serverPlayer, "message.godcraftisles.diplomacy.rival",
+                            InteractionResult.SUCCESS, targetFaction);
+                    case NEUTRAL -> message(serverPlayer, "message.godcraftisles.diplomacy.neutral",
+                            InteractionResult.SUCCESS, targetFaction);
+                    case SAME_FACTION -> message(serverPlayer, "message.godcraftisles.diplomacy.same",
+                            InteractionResult.FAIL);
+                    case NOT_FACTION_TERRITORY -> message(serverPlayer, "message.godcraftisles.diplomacy.not_claimed",
+                            InteractionResult.FAIL);
                 };
             }
         };

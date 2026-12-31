@@ -36,5 +36,12 @@
   "message.godcraftisles.territory.overworld": "Territory claims only work in the Overworld.",
   "item.godcraftisles.territory_wand": "Territory Wand",
   "message.godcraftisles.territory.other_team": "This chunk belongs to the %s faction.",
-  "message.godcraftisles.territory.other_player": "This chunk is claimed by another player."
+  "message.godcraftisles.territory.other_player": "This chunk is claimed by another player.",
+  "message.godcraftisles.diplomacy.need_team": "Join a scoreboard team before using the Diplomacy Wand.",
+  "message.godcraftisles.diplomacy.ally": "Your faction is now allied with %s.",
+  "message.godcraftisles.diplomacy.rival": "Your faction now considers %s a rival.",
+  "message.godcraftisles.diplomacy.neutral": "Your faction is now neutral toward %s.",
+  "message.godcraftisles.diplomacy.same": "That chunk belongs to your own faction.",
+  "message.godcraftisles.diplomacy.not_claimed": "That chunk is not claimed by a faction.",
+  "item.godcraftisles.diplomacy_wand": "Diplomacy Wand"
 }

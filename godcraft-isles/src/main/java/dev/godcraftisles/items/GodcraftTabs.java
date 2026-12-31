@@ -34,6 +34,7 @@ public final class GodcraftTabs {
                     output.accept(GodcraftItems.WATER_WAND);
                     output.accept(GodcraftItems.SETTLEMENT_WAND);
                     output.accept(GodcraftItems.TERRITORY_WAND);
+                    output.accept(GodcraftItems.DIPLOMACY_WAND);
                 })
                 .build();
         Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, GOD_TOOLS_KEY, tab);
