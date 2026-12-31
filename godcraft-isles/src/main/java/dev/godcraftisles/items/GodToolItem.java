@@ -195,6 +195,12 @@ public final class GodToolItem extends Item {
                 if (restored == -1) {
                     yield message(serverPlayer, "message.godcraftisles.undo.wrong_world", InteractionResult.FAIL);
                 }
+                if (restored == -2) {
+                    yield message(serverPlayer, "message.godcraftisles.undo.pending", InteractionResult.FAIL);
+                }
+                if (restored == -3) {
+                    yield message(serverPlayer, "message.godcraftisles.undo.stale", InteractionResult.FAIL);
+                }
                 if (restored == 0) {
                     yield message(serverPlayer, "message.godcraftisles.undo.none", InteractionResult.FAIL);
                 }
