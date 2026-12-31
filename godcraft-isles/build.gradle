@@ -16,12 +16,11 @@ dependencies {
     implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
 }
 
-// The baseline worldgen payload and current assets are stored as small,
-// versioned bundles. The second archive overlays updated metadata and assets.
 tasks.register("extractWorldgenResources") {
     def resourceArchives = ["worldgen-resources.zip", "godcraftisles-resources.zip"]
     def outputDir = layout.projectDirectory.dir("src/main/resources")
     inputs.files(resourceArchives.collect { layout.projectDirectory.file(it) })
+    inputs.dir(layout.projectDirectory.dir(".resource-overlay"))
     outputs.dir(outputDir)
 
     doLast {
@@ -31,6 +30,11 @@ tasks.register("extractWorldgenResources") {
                 from zipTree(file(archiveName))
                 into outputDir
             }
+        }
+        // Tracked source overlay contains the current metadata and all tool assets.
+        copy {
+            from layout.projectDirectory.dir(".resource-overlay")
+            into outputDir
         }
     }
 }
@@ -42,7 +46,6 @@ tasks.named("processResources").configure {
 processResources {
     def modVersion = project.mod_version
     inputs.property "version", modVersion
-
     filesMatching("fabric.mod.json") {
         expand "version": modVersion
     }

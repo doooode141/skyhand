@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "id": "godcraftisles",
+  "version": "${version}",
+  "name": "Godcraft Isles",
+  "description": "A Minecraft god-sandbox mod, beginning with a large-island ocean world preset.",
+  "environment": "*",
+  "depends": {
+    "minecraft": "~26.3",
+    "fabricloader": ">=0.20.1",
+    "fabric-api": "*",
+    "java": ">=25"
+  },
+  "entrypoints": {
+    "main": [
+      "dev.godcraftisles.GodcraftIsles"
+    ]
+  },
+  "authors": [
+    "doooode141"
+  ],
+  "contact": {
+    "sources": "https://github.com/doooode141/skyhand/tree/main/godcraft-isles"
+  }
+}

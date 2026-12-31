@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate Godcraft Isles' bundled resources, IDs, and required Stage 2 code."""
+"""Validate Godcraft Isles resource bundles, IDs, item assets, and staged code."""
 from __future__ import annotations
 
 import json
@@ -8,6 +8,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 RESOURCE_DIR = ROOT / "src" / "main" / "resources"
+OVERLAY_DIR = ROOT / ".resource-overlay"
 BUNDLES = [ROOT / "worldgen-resources.zip", ROOT / "godcraftisles-resources.zip"]
 errors: list[str] = []
 
@@ -20,22 +21,33 @@ def read_resource_snapshot() -> dict[str, bytes]:
             continue
         try:
             with zipfile.ZipFile(bundle) as archive:
-                snapshot.update({
-                    name: archive.read(name)
-                    for name in archive.namelist()
-                    if not name.endswith("/")
-                })
+                for name in archive.namelist():
+                    if not name.endswith("/"):
+                        snapshot[name] = archive.read(name)
         except zipfile.BadZipFile as exc:
             errors.append(f"Invalid resource archive {bundle.name}: {exc}")
+    if OVERLAY_DIR.is_dir():
+        for path in OVERLAY_DIR.rglob("*"):
+            if path.is_file():
+                snapshot[path.relative_to(OVERLAY_DIR).as_posix()] = path.read_bytes()
     if RESOURCE_DIR.is_dir():
-        snapshot.update({
-            path.relative_to(RESOURCE_DIR).as_posix(): path.read_bytes()
-            for path in RESOURCE_DIR.rglob("*")
-            if path.is_file()
-        })
+        for path in RESOURCE_DIR.rglob("*"):
+            if path.is_file():
+                snapshot[path.relative_to(RESOURCE_DIR).as_posix()] = path.read_bytes()
     if not snapshot:
         errors.append("No Godcraft Isles resource data was found.")
     return snapshot
+
+
+def walk(value):
+    if isinstance(value, dict):
+        for child in value.values():
+            yield from walk(child)
+    elif isinstance(value, list):
+        for child in value:
+            yield from walk(child)
+    elif isinstance(value, str):
+        yield value
 
 
 files = read_resource_snapshot()
@@ -52,18 +64,6 @@ for name, content in files.items():
         continue
     if "bigislands" in text_value.lower():
         errors.append(f"Old namespace remains in {name}")
-
-
-def walk(value):
-    if isinstance(value, dict):
-        for child in value.values():
-            yield from walk(child)
-    elif isinstance(value, list):
-        for child in value:
-            yield from walk(child)
-    elif isinstance(value, str):
-        yield value
-
 
 resource_ids: set[str] = set()
 for name in files:
@@ -95,48 +95,79 @@ if not isinstance(metadata, dict):
 else:
     if metadata.get("id") != "godcraftisles":
         errors.append("fabric.mod.json must use mod id 'godcraftisles'")
-    if metadata.get("depends", {}).get("minecraft") != "~26.3":
+    depends = metadata.get("depends", {})
+    if depends.get("minecraft") != "~26.3":
         errors.append("fabric.mod.json must target Minecraft ~26.3")
-    if metadata.get("depends", {}).get("java") != ">=25":
+    if depends.get("java") != ">=25":
         errors.append("fabric.mod.json must require Java >=25")
     if "dev.godcraftisles.GodcraftIsles" not in metadata.get("entrypoints", {}).get("main", []):
         errors.append("Missing Godcraft Isles main entrypoint")
 
-required_resources = [
-    "assets/godcraftisles/items/spawn_wand.json",
-    "assets/godcraftisles/models/item/spawn_wand.json",
-    "assets/godcraftisles/textures/item/spawn_wand.png",
-    "assets/godcraftisles/lang/en_us.json",
+item_ids = [
+    "spawn_wand", "heal_wand", "nourish_wand", "flight_wand", "teleport_wand",
+    "clear_sky_wand", "rain_wand", "platform_wand", "light_wand", "tree_wand", "water_wand",
 ]
-for required in required_resources:
-    if required not in files:
-        errors.append(f"Missing required resource: {required}")
+for item_id in item_ids:
+    for required in (
+        f"assets/godcraftisles/items/{item_id}.json",
+        f"assets/godcraftisles/models/item/{item_id}.json",
+        f"assets/godcraftisles/textures/item/{item_id}.png",
+    ):
+        if required not in files:
+            errors.append(f"Missing required item asset: {required}")
+    if f"item.godcraftisles.{item_id}" not in (json_data.get("assets/godcraftisles/lang/en_us.json") or {}):
+        errors.append(f"Missing English item name for {item_id}")
 
 required_sources = [
     "src/main/java/dev/godcraftisles/GodcraftIsles.java",
     "src/main/java/dev/godcraftisles/items/GodcraftItems.java",
     "src/main/java/dev/godcraftisles/items/GodcraftTabs.java",
     "src/main/java/dev/godcraftisles/items/SpawnWandItem.java",
+    "src/main/java/dev/godcraftisles/items/GodToolItem.java",
 ]
 for relative in required_sources:
     if not (ROOT / relative).is_file():
         errors.append(f"Missing required Java source: {relative}")
 
-spawn_wand_source = ROOT / "src/main/java/dev/godcraftisles/items/SpawnWandItem.java"
-if spawn_wand_source.is_file():
-    wand_code = spawn_wand_source.read_text(encoding="utf-8")
-    for required_token in (
-        "SpawnEggItem.getType",
-        "EntitySpawnReason.SPAWN_ITEM_USE",
-        "instanceof ServerLevel",
-        "selectedType.spawn(",
-    ):
-        if required_token not in wand_code:
-            errors.append(f"Spawn Wand source is missing required behavior: {required_token}")
+spawn_path = ROOT / "src/main/java/dev/godcraftisles/items/SpawnWandItem.java"
+if spawn_path.is_file():
+    spawn_code = spawn_path.read_text(encoding="utf-8")
+    for token in ("SpawnEggItem.getType", "EntitySpawnReason.SPAWN_ITEM_USE", "instanceof ServerLevel", "selectedType.spawn("):
+        if token not in spawn_code:
+            errors.append(f"Spawn Wand source is missing required behavior: {token}")
 
-tag_name = "data/minecraft/tags/worldgen/world_preset/normal.json"
-tag = json_data.get(tag_name)
-if not isinstance(tag, dict) or "godcraftisles:big_islands" not in tag.get("values", []):
+tool_path = ROOT / "src/main/java/dev/godcraftisles/items/GodToolItem.java"
+if tool_path.is_file():
+    tool_code = tool_path.read_text(encoding="utf-8")
+    for token in (
+        "HEAL", "NOURISH", "FLIGHT", "TELEPORT", "CLEAR_SKY", "RAIN",
+        "PLATFORM", "LIGHT", "TREE", "WATER", "instanceof ServerLevel",
+        "serverLevel.setBlockAndUpdate", "serverLevel.mayInteract(player, placePos)",
+    ):
+        if token not in tool_code:
+            errors.append(f"God Tool source is missing required behavior: {token}")
+    if "player.getAbilities().instabuild" not in tool_code:
+        errors.append("God Tools must be restricted to Creative mode")
+
+items_path = ROOT / "src/main/java/dev/godcraftisles/items/GodcraftItems.java"
+if items_path.is_file():
+    item_code = items_path.read_text(encoding="utf-8")
+    for item_id in item_ids:
+        if f'"{item_id}"' not in item_code:
+            errors.append(f"GodcraftItems does not register {item_id}")
+
+tabs_path = ROOT / "src/main/java/dev/godcraftisles/items/GodcraftTabs.java"
+if tabs_path.is_file():
+    tabs_code = tabs_path.read_text(encoding="utf-8")
+    for java_name in (
+        "SPAWN_WAND", "HEAL_WAND", "NOURISH_WAND", "FLIGHT_WAND", "TELEPORT_WAND",
+        "CLEAR_SKY_WAND", "RAIN_WAND", "PLATFORM_WAND", "LIGHT_WAND", "TREE_WAND", "WATER_WAND",
+    ):
+        if f"output.accept(GodcraftItems.{java_name})" not in tabs_code:
+            errors.append(f"God Tools creative tab is missing {java_name}")
+
+preset = json_data.get("data/minecraft/tags/worldgen/world_preset/normal.json")
+if not isinstance(preset, dict) or "godcraftisles:big_islands" not in preset.get("values", []):
     errors.append("Big Islands preset is not registered in minecraft:normal")
 
 if errors:
@@ -145,4 +176,4 @@ if errors:
         print(f" - {error}")
     raise SystemExit(1)
 
-print(f"Resource validation passed: {len(json_data)} JSON files; namespace migration, item assets, and IDs verified.")
+print(f"Resource validation passed: {len(json_data)} JSON files; Big Islands, Spawn Wand, and {len(item_ids) - 1} God Tools verified.")

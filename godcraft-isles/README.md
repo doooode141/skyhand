@@ -1,26 +1,37 @@
 # Godcraft Isles
 
-A Fabric mod for **Minecraft Java 26.3**, built in small, independently verifiable stages.
+A Fabric mod for **Minecraft Java 26.3**, developed in small stages.
 
-## Stage 1 — Big Islands
+## Included features
 
-The Big Islands preset is registered using the supplied world-generation resources. It creates an ocean-focused world using custom density functions and retains the vanilla Nether and End.
+### Stage 1 — Big Islands
 
-- Migrates every resource into the godcraftisles namespace.
-- Includes Overworld density functions and noise settings, plus vanilla Nether and End dimensions.
-- Adds a resource-ID/JSON validator and a GitHub Actions build.
+The Big Islands preset is registered from the supplied world-generation resources. It uses an ocean-focused Overworld noise setup and retains the vanilla Nether and End. The original 1,000–3,000 block island diameter target and the spawn-on-land goal still require an actual in-game test; they are not claimed as verified.
 
-The original density functions bias the Overworld toward ocean, and the noise settings include land-biased spawn targets. The exact 1,000–3,000 block island diameter target, spawn point, and terrain appearance still need an in-game test. The Minecraft 26.3 client is not available in this build environment, so I have not claimed that test passed.
+### Stage 2 — Spawn Wand
 
-## Stage 2 — Spawn Wand
+Hold a mob spawn egg in your offhand, hold the Spawn Wand in your main hand, then right-click a block. The wand uses the egg to select the mob, performs the spawn on the logical server, and does not consume the egg. Creative mode is required.
 
-The Spawn Wand is the first god tool. It is available in its own **Godcraft Isles: Spawn Tools** creative tab. Hold a mob spawn egg in your offhand, hold the wand in your main hand, then right-click a block. The wand uses the offhand egg as the entity selector and performs entity creation on the server. It is restricted to Creative mode and does not consume the selector egg.
+### Stage 3 — Ten God Tools
 
-It is designed for both singleplayer and dedicated servers because the interaction runs on the logical server. It currently spawns one selected mob at the clicked block; crowd, herd, army, boss and town spawning are separate future tools.
+All tools are in the **Godcraft Isles: God Tools** creative tab and require Creative mode.
 
-The compact GitHub source stores the original island world-generation payload in worldgen-resources.zip and the current mod metadata, language file, and Spawn Wand assets in godcraftisles-resources.zip. Gradle expands both archives into src/main/resources in that order, so the current metadata overlays the original baseline. The full source archive includes the expanded resources too.
+| Tool | What it does |
+| --- | --- |
+| Heal Wand | Restores health and clears fire. |
+| Nourish Wand | Restores hunger and saturation. |
+| Flight Wand | Toggles the ability to fly. |
+| Teleport Wand | Teleports you just above the block you click. |
+| Clear Skies Wand | Clears rain and thunder. |
+| Rain Wand | Starts rain without thunder. |
+| Platform Wand | Builds a 5×5 stone-brick platform above the clicked block, filling air only. |
+| Light Wand | Places glowstone in an adjacent empty space. |
+| Tree Wand | Plants an oak sapling above the clicked block when it can survive there. |
+| Water Wand | Places a water source in an adjacent empty space. |
 
-## Toolchain verified on 2026-12-30
+Block placement is performed by the server and checks build interaction permission. Platform placement never overwrites existing blocks. The remaining single-block tools also require an empty target space.
+
+## Toolchain pins
 
 | Component | Version |
 | --- | --- |
@@ -31,36 +42,35 @@ The compact GitHub source stores the original island world-generation payload in
 | Fabric Loom | 1.20.2 |
 | Gradle | 9.9.4 |
 
-Minecraft 26.1 and later require Java 25 or newer. The version pins follow the current Fabric 26.3 example configuration and the latest stable versions checked for this build.
-
 ## Build
 
-Install JDK 25 and Gradle 9.9.4, then run:
+Install JDK 25 and Gradle 9.9.4, then run `gradle build`. The output JAR is written to `build/libs/`. The build task extracts `worldgen-resources.zip` and `godcraftisles-resources.zip` into `src/main/resources` before processing resources.
 
-    gradle build
+A local resource validator is available:
 
-The output jar is written to build/libs/. Each build extracts the versioned resource bundles into src/main/resources, replacing stale extracted resources from previous versions.
+    python3 scripts/validate_resources.py
 
 ## Install and test
 
 1. Install Fabric Loader for Minecraft 26.3.
-2. Put godcraft-isles-0.2.0.jar and a matching Fabric API jar in your mods folder.
+2. Put `godcraft-isles-0.3.0.jar` and a matching Fabric API JAR in your mods folder.
 3. Create a **new** world and select **Big Islands**.
-4. Explore newly generated terrain. Existing chunks in existing worlds are not retroactively changed.
+4. Find the **Godcraft Isles: God Tools** creative tab.
+5. Test the Spawn Wand with a spawn egg in your offhand. Right-click blocks with the other tools to use them.
+
+Existing chunks in existing worlds are not retroactively changed by world-generation settings.
 
 ## Roadmap
 
 1. Big Islands world generation.
-2. Spawn wand.
-3. Other permitted god tools, implemented in batches of ten.
+2. Spawn Wand.
+3. Ten god tools (current stage).
 4. Basic human settlement simulation.
 5. Faction territories.
 6. Abstract, non-graphic faction diplomacy and conflict.
 
-Real-world weapon construction or explosive/weapon simulations are outside this project scope. Any future faction conflict will remain fictional and abstract.
-
 ## Current limitations
 
-- The Spawn Wand has source code and resources, but still needs a successful Gradle build and an in-game test on Minecraft 26.3.
-- Resource JSON and namespace references are validated; the game itself has not yet been launched with this mod.
-- Island dimensions and spawn placement are targets, not confirmed measurements.
+- The resource validator checks JSON syntax, namespaces, world-preset references, item models/textures, item registration names, and expected source features. It is not a substitute for a successful Gradle build or an in-game test.
+- The GitHub Actions build has previously remained queued before starting. No compiled JAR or Minecraft client test is claimed until a build completes and the mod is launched.
+- The target island diameter and spawn placement remain unverified in-game.

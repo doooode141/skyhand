@@ -20,6 +20,6 @@ public final class GodcraftIsles implements ModInitializer {
     public void onInitialize() {
         GodcraftItems.initialize();
         GodcraftTabs.initialize();
-        LOGGER.info("Godcraft Isles initialized: Big Islands and Spawn Wand are registered.");
+        LOGGER.info("Godcraft Isles initialized: Big Islands, Spawn Wand, and ten God Tools are registered.");
     }
 }
