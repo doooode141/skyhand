@@ -30,14 +30,16 @@ import java.util.UUID;
 public final class GodcraftEditEngine {
     public static final int MAX_BLOCK_EDITS = 4096;
     private static final int MAX_UNDO_OPERATIONS = 4;
-    private static final int MAX_HISTORY_PLAYERS = 128;
+    private static final int MAX_HISTORY_PLAYERS = 32;
+    private static final int MAX_UNDO_BLOCKS_PER_PLAYER = 4096;
     private static final int SHAPER_RADIUS = 6;
 
     private static final ArchitectMode[] ARCHITECT_MODES = ArchitectMode.values();
     private static final ShaperMode[] SHAPER_MODES = ShaperMode.values();
     private static final Map<UUID, Integer> architectModes = new HashMap<>();
     private static final Map<UUID, Integer> shaperModes = new HashMap<>();
-    private static final Map<UUID, Deque<UndoEntry>> undoHistory = new HashMap<>();
+    // Insertion order is used as a small LRU so idle players do not retain history forever.
+    private static final Map<UUID, Deque<UndoEntry>> undoHistory = new LinkedHashMap<>();
 
     private GodcraftEditEngine() { }
 
@@ -66,6 +68,7 @@ public final class GodcraftEditEngine {
     /** Sneak-use cycles PLATFORM -> BRIDGE -> WALL. */
     public static String cycleArchitectMode(ServerPlayer player) {
         int next = (architectModes.getOrDefault(player.getUUID(), 0) + 1) % ARCHITECT_MODES.length;
+        architectModes.remove(player.getUUID());
         architectModes.put(player.getUUID(), next);
         return switch (ARCHITECT_MODES[next]) {
             case PLATFORM -> "Platform";
@@ -77,6 +80,7 @@ public final class GodcraftEditEngine {
     /** Sneak-use cycles SMOOTH -> FLATTEN -> RAISE -> LOWER. */
     public static String cycleShaperMode(ServerPlayer player) {
         int next = (shaperModes.getOrDefault(player.getUUID(), 0) + 1) % SHAPER_MODES.length;
+        shaperModes.remove(player.getUUID());
         shaperModes.put(player.getUUID(), next);
         return switch (SHAPER_MODES[next]) {
             case SMOOTH -> "Smooth";
@@ -192,26 +196,25 @@ public final class GodcraftEditEngine {
         }
 
         int changedBlocks = apply(level, player, plan);
-        return changedBlocks < 0 ? changedBlocks : (changedBlocks == 0 ? 0 : countChangedColumns(plan));
+        return changedBlocks < 0 ? changedBlocks : (changedBlocks == 0 ? 0 : countChangedColumns(level, plan));
     }
 
     /** Applies a bounded, prevalidated nature/lighting plan and records it for Undo. */
     public static int applyNaturePlan(ServerLevel level, ServerPlayer player,
                                       Map<BlockPos, BlockState> requested) {
-        if (requested.isEmpty() || requested.size() > 25) return 0;
+        if (requested == null || requested.isEmpty()) return 0;
+        if (requested.size() > 25) return -1;
+
         EditPlan plan = new EditPlan();
         for (Map.Entry<BlockPos, BlockState> edit : requested.entrySet()) {
             BlockPos pos = edit.getKey();
             BlockState state = edit.getValue();
-            if (!level.hasChunkAt(pos)
-                    || !level.getWorldBorder().isWithinBounds(pos)
-                    || pos.getY() < level.getMinY()
-                    || pos.getY() >= level.getMaxY()
-                    || !level.mayInteract(player, pos)
-                    || level.getBlockEntity(pos) != null
-                    || !level.getBlockState(pos).isAir()
-                    || state.hasBlockEntity()
-                    || !state.canSurvive(level, pos)) {
+            if (pos == null || state == null || !isEditablePosition(level, player, pos)) {
+                return -1;
+            }
+            BlockState before = level.getBlockState(pos);
+            if (!before.isAir() || before.hasBlockEntity()
+                    || state.hasBlockEntity() || !state.canSurvive(level, pos)) {
                 return -1;
             }
             plan.put(pos, state);
@@ -219,33 +222,72 @@ public final class GodcraftEditEngine {
         return apply(level, player, plan);
     }
 
+    /**
+     * Restores the most recent operation without overwriting later player changes.
+     * Unloaded or temporarily protected positions remain queued for a later retry.
+     *
+     * Return values: positive = blocks restored, 0 = no history, -1 = different
+     * world, -2 = retry after loading or obtaining permission for remaining positions,
+     * -3 = the operation is stale because all of its blocks were changed later.
+     */
     public static int undoLast(ServerLevel level, ServerPlayer player) {
-        Deque<UndoEntry> history = undoHistory.get(player.getUUID());
+        UUID playerId = player.getUUID();
+        Deque<UndoEntry> history = undoHistory.get(playerId);
         if (history == null || history.isEmpty()) return 0;
 
         UndoEntry entry = history.peekLast();
         if (entry.level().get() != level) return -1;
 
-        history.removeLast();
         int restored = 0;
+        List<Delta> pending = new ArrayList<>();
         List<Delta> reverse = new ArrayList<>(entry.deltas());
         for (int i = reverse.size() - 1; i >= 0; i--) {
             Delta delta = reverse.get(i);
             BlockPos pos = delta.position();
+
+            // Do not load chunks just to undo; retain this delta for a later attempt.
             if (!level.hasChunkAt(pos)
-                    || !level.getWorldBorder().isWithinBounds(pos)
                     || pos.getY() < level.getMinY()
                     || pos.getY() >= level.getMaxY()
-                    || !level.mayInteract(player, pos)
-                    || level.getBlockEntity(pos) != null
-                    || !level.getBlockState(pos).equals(delta.after())
-                    || delta.before().hasBlockEntity()) {
+                    || !level.getWorldBorder().isWithinBounds(pos)
+                    || !level.mayInteract(player, pos)) {
+                pending.add(delta);
                 continue;
             }
-            if (level.setBlockAndUpdate(pos, delta.before())) restored++;
+
+            BlockState current = level.getBlockState(pos);
+            // A later edit owns this position now. Never overwrite it and never retry it.
+            if (!current.equals(delta.after())) continue;
+            if (level.getBlockEntity(pos) != null || delta.before().hasBlockEntity()) {
+                pending.add(delta);
+                continue;
+            }
+
+            level.setBlockAndUpdate(pos, delta.before());
+            if (level.getBlockState(pos).equals(delta.before())) {
+                restored++;
+            } else {
+                pending.add(delta);
+            }
         }
 
-        if (history.isEmpty()) undoHistory.remove(player.getUUID());
+        history.removeLast();
+        if (!pending.isEmpty()) {
+            // The loop collected reverse order; restore the original edit order for future undo.
+            java.util.Collections.reverse(pending);
+            history.addLast(new UndoEntry(entry.level(), List.copyOf(pending)));
+        }
+
+        if (history.isEmpty()) {
+            undoHistory.remove(playerId);
+        } else {
+            // Refresh this player's position in the bounded history LRU.
+            undoHistory.remove(playerId);
+            undoHistory.put(playerId, history);
+        }
+
+        if (restored == 0 && !pending.isEmpty()) return -2;
+        if (restored == 0) return -3;
         return restored;
     }
 
@@ -314,59 +356,100 @@ public final class GodcraftEditEngine {
         if (plan.size() == 0) return 0;
         if (plan.size() > MAX_BLOCK_EDITS) return -1;
 
+        // Snapshot and validate the complete edit before changing any block.
         List<Delta> deltas = new ArrayList<>(plan.size());
         for (Map.Entry<BlockPos, BlockState> edit : plan.edits.entrySet()) {
             BlockPos pos = edit.getKey();
-            BlockState before = level.getBlockState(pos);
             BlockState after = edit.getValue();
+            if (after == null || !isEditablePosition(level, player, pos)) return -1;
 
-            if (!level.hasChunkAt(pos)
-                    || !level.getWorldBorder().isWithinBounds(pos)
-                    || pos.getY() < level.getMinY()
-                    || pos.getY() >= level.getMaxY()
-                    || !level.mayInteract(player, pos)
-                    || level.getBlockEntity(pos) != null
-                    || before.hasBlockEntity()
-                    || after.hasBlockEntity()
+            BlockState before = level.getBlockState(pos);
+            if (before.hasBlockEntity() || after.hasBlockEntity()
                     || (!before.isAir() && !isNaturalBlock(before))) {
                 return -1;
             }
-            if (!before.equals(after)) deltas.add(new Delta(pos, before, after));
+            if (!before.equals(after)) deltas.add(new Delta(pos.immutable(), before, after));
         }
 
         if (deltas.isEmpty()) return 0;
         List<Delta> applied = new ArrayList<>(deltas.size());
         for (Delta delta : deltas) {
-            if (!level.setBlockAndUpdate(delta.position(), delta.after())
-                    && !level.getBlockState(delta.position()).equals(delta.after())) {
-                for (int i = applied.size() - 1; i >= 0; i--) {
-                    Delta previous = applied.get(i);
-                    level.setBlockAndUpdate(previous.position(), previous.before());
-                }
+            BlockPos pos = delta.position();
+            // Re-check immediately before each write: earlier neighbor updates may have
+            // changed a later target after the initial plan validation.
+            if (!isEditablePosition(level, player, pos)
+                    || !level.getBlockState(pos).equals(delta.before())) {
+                rollback(level, applied);
+                return -1;
+            }
+
+            level.setBlockAndUpdate(pos, delta.after());
+            if (!level.getBlockState(pos).equals(delta.after())) {
+                rollback(level, applied);
                 return -1;
             }
             applied.add(delta);
         }
 
-        UUID playerId = player.getUUID();
-        Deque<UndoEntry> history = undoHistory.get(playerId);
-        if (history == null) {
-            if (undoHistory.size() >= MAX_HISTORY_PLAYERS) {
-                UUID oldestTrackedPlayer = undoHistory.keySet().stream().findFirst().orElse(null);
-                if (oldestTrackedPlayer != null) undoHistory.remove(oldestTrackedPlayer);
+        // Neighbor updates from the final write must not silently invalidate earlier edits.
+        for (Delta delta : applied) {
+            if (!level.hasChunkAt(delta.position())
+                    || !level.getBlockState(delta.position()).equals(delta.after())) {
+                rollback(level, applied);
+                return -1;
             }
-            history = undoHistory.computeIfAbsent(playerId, ignored -> new ArrayDeque<>());
         }
+
+        UUID playerId = player.getUUID();
+        Deque<UndoEntry> history = undoHistory.remove(playerId);
+        if (history == null) history = new ArrayDeque<>();
         // Never let an undo entry from a previous single-player world/server leak into this world.
         history.removeIf(entry -> entry.level().get() != level);
         history.addLast(new UndoEntry(new WeakReference<>(level), List.copyOf(applied)));
-        while (history.size() > MAX_UNDO_OPERATIONS) history.removeFirst();
+        trimHistory(history);
+        undoHistory.put(playerId, history);
+
+        while (undoHistory.size() > MAX_HISTORY_PLAYERS) {
+            UUID oldestTrackedPlayer = undoHistory.keySet().iterator().next();
+            undoHistory.remove(oldestTrackedPlayer);
+        }
         return applied.size();
     }
 
-    private static int countChangedColumns(EditPlan plan) {
-        return (int) plan.edits.keySet().stream()
-                .map(pos -> pos.getX() + "," + pos.getZ())
+    private static boolean isEditablePosition(ServerLevel level, ServerPlayer player, BlockPos pos) {
+        return level.hasChunkAt(pos)
+                && pos.getY() >= level.getMinY()
+                && pos.getY() < level.getMaxY()
+                && level.getWorldBorder().isWithinBounds(pos)
+                && level.mayInteract(player, pos)
+                && level.getBlockEntity(pos) == null;
+    }
+
+    /** Best-effort rollback that never overwrites a state changed by another update. */
+    private static void rollback(ServerLevel level, List<Delta> applied) {
+        for (int i = applied.size() - 1; i >= 0; i--) {
+            Delta delta = applied.get(i);
+            BlockPos pos = delta.position();
+            if (level.hasChunkAt(pos)
+                    && level.getBlockState(pos).equals(delta.after())
+                    && level.getBlockEntity(pos) == null) {
+                level.setBlockAndUpdate(pos, delta.before());
+            }
+        }
+    }
+
+    private static void trimHistory(Deque<UndoEntry> history) {
+        int retainedBlocks = history.stream().mapToInt(entry -> entry.deltas().size()).sum();
+        while (history.size() > MAX_UNDO_OPERATIONS
+                || retainedBlocks > MAX_UNDO_BLOCKS_PER_PLAYER) {
+            retainedBlocks -= history.removeFirst().deltas().size();
+        }
+    }
+
+    private static int countChangedColumns(ServerLevel level, EditPlan plan) {
+        return (int) plan.edits.entrySet().stream()
+                .filter(edit -> !level.getBlockState(edit.getKey()).equals(edit.getValue()))
+                .map(edit -> edit.getKey().getX() + "," + edit.getKey().getZ())
                 .distinct()
                 .count();
     }
