@@ -15,6 +15,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
+import dev.godcraftisles.tools.GodcraftEditEngine;
 
 /** A small, server-authoritative creative utility wand. */
 public final class GodToolItem extends Item {
@@ -30,6 +31,9 @@ public final class GodToolItem extends Item {
         TREE,
         WATER,
         TERRAFORM,
+        ARCHITECT,
+        SHAPER,
+        UNDO,
         SETTLEMENT,
         TERRITORY,
         DIPLOMACY
@@ -159,6 +163,43 @@ public final class GodToolItem extends Item {
                 int columns = terraformArea(serverLevel, serverPlayer, clicked);
                 yield message(serverPlayer, "message.godcraftisles.terraform", InteractionResult.SUCCESS,
                         Integer.toString(columns));
+            }
+            case ARCHITECT -> {
+                if (serverPlayer.isShiftKeyDown()) {
+                    String mode = GodcraftEditEngine.cycleArchitectMode(serverPlayer);
+                    yield message(serverPlayer, "message.godcraftisles.architect.mode",
+                            InteractionResult.SUCCESS, mode);
+                }
+                int placed = GodcraftEditEngine.buildArchitect(serverLevel, serverPlayer, clicked);
+                if (placed < 0) {
+                    yield message(serverPlayer, "message.godcraftisles.operation.cancelled", InteractionResult.FAIL);
+                }
+                yield message(serverPlayer, "message.godcraftisles.architect.built",
+                        InteractionResult.SUCCESS, Integer.toString(placed));
+            }
+            case SHAPER -> {
+                if (serverPlayer.isShiftKeyDown()) {
+                    String mode = GodcraftEditEngine.cycleShaperMode(serverPlayer);
+                    yield message(serverPlayer, "message.godcraftisles.shaper.mode",
+                            InteractionResult.SUCCESS, mode);
+                }
+                int changed = GodcraftEditEngine.shapeTerrain(serverLevel, serverPlayer, clicked);
+                if (changed < 0) {
+                    yield message(serverPlayer, "message.godcraftisles.operation.cancelled", InteractionResult.FAIL);
+                }
+                yield message(serverPlayer, "message.godcraftisles.shaper.changed",
+                        InteractionResult.SUCCESS, Integer.toString(changed));
+            }
+            case UNDO -> {
+                int restored = GodcraftEditEngine.undoLast(serverLevel, serverPlayer);
+                if (restored == -1) {
+                    yield message(serverPlayer, "message.godcraftisles.undo.wrong_world", InteractionResult.FAIL);
+                }
+                if (restored == 0) {
+                    yield message(serverPlayer, "message.godcraftisles.undo.none", InteractionResult.FAIL);
+                }
+                yield message(serverPlayer, "message.godcraftisles.undo.done",
+                        InteractionResult.SUCCESS, Integer.toString(restored));
             }
             case SETTLEMENT -> {
                 int villagers = buildSettlement(serverLevel, serverPlayer, clicked);
