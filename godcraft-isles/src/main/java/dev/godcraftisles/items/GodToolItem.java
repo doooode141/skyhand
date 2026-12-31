@@ -307,7 +307,7 @@ public final class GodToolItem extends Item {
         }
 
         // Do not build on steep slopes: a flat floor plus shallow foundations prevents floating huts.
-        if (maxSurface - minSurface > 3) return false;
+        if (maxSurface - minSurface > 3) return -1;
         int floorY = maxSurface;
         int frontX = front == Direction.EAST ? 3 : -3;
         int frontZ = 0;
