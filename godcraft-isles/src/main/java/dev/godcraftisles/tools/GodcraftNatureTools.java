@@ -54,9 +54,9 @@ public final class GodcraftNatureTools {
             default -> Blocks.OAK_SAPLING;
         };
         Map<BlockPos, BlockState> plan = new LinkedHashMap<>();
-        // A 5-by-5 grid gives trees enough room while still forming a usable grove.
-        for (int x = -4; x <= 4; x += 2) {
-            for (int z = -4; z <= 4; z += 2) {
+        // Five-by-five trees, four blocks apart, leave room for different tree shapes to grow.
+        for (int x = -8; x <= 8; x += 4) {
+            for (int z = -8; z <= 8; z += 4) {
                 int px = clicked.getX() + x;
                 int pz = clicked.getZ() + z;
                 // Check the column is already loaded before asking the heightmap for its surface.
