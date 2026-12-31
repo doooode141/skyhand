@@ -131,6 +131,8 @@ required_sources = [
     "src/main/java/dev/godcraftisles/items/GodToolItem.java",
     "src/main/java/dev/godcraftisles/items/GodcraftTerritories.java",
     "src/main/java/dev/godcraftisles/tools/GodcraftEditEngine.java",
+    "src/main/java/dev/godcraftisles/tools/GodcraftNatureTools.java",
+    "src/main/java/dev/godcraftisles/items/GodcraftNatureWandItem.java",
     "src/main/java/dev/godcraftisles/client/IslandSettingsScreen.java",
     "src/main/java/dev/godcraftisles/client/GodcraftIslesClient.java",
 ]
@@ -204,6 +206,25 @@ if edit_engine_path.is_file():
         errors.append("God Tools edit engine does not record successful edits for undo.")
 else:
     errors.append("Missing God Tools edit engine source.")
+
+nature_path = ROOT / "src/main/java/dev/godcraftisles/tools/GodcraftNatureTools.java"
+if nature_path.is_file():
+    nature_code = nature_path.read_text(encoding="utf-8")
+    for token in (
+        "MAX_PLACEMENTS", "level.hasChunkAt(new BlockPos(px, clicked.getY(), pz))",
+        "GodcraftEditEngine.applyNaturePlan", "isPlantableGround",
+        "Blocks.CHERRY_SAPLING", "Blocks.SEA_LANTERN", "Blocks.SHROOMLIGHT",
+    ):
+        if token not in nature_code:
+            errors.append(f"Nature tools are missing safe preset behavior: {token}")
+
+nature_wand_path = ROOT / "src/main/java/dev/godcraftisles/items/GodcraftNatureWandItem.java"
+if nature_wand_path.is_file():
+    nature_wand_code = nature_wand_path.read_text(encoding="utf-8")
+    for token in ("player.getAbilities().instabuild", "message.godcraftisles.operation.cancelled",
+                  "message.godcraftisles.operation.empty"):
+        if token not in nature_wand_code:
+            errors.append(f"Nature wand is missing required feedback or permission check: {token}")
 island_screen_path = ROOT / "src/main/java/dev/godcraftisles/client/IslandSettingsScreen.java"
 if island_screen_path.is_file():
     island_code = island_screen_path.read_text(encoding="utf-8")
