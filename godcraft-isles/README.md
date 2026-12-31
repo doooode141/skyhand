@@ -36,7 +36,7 @@ All fifteen tools are in the **Godcraft Isles: God Tools** creative tab and requ
 | Rain Wand | Starts rain without thunder. |
 | Architect Wand | Builds a platform, bridge, or wall. Sneak-right-click cycles shapes. Put a normal building block in your offhand to use it as the main material; edges use polished andesite. Existing blocks are never overwritten. |
 | Light Wand | Sneak-right-click cycles Lantern, Sea Lantern, Shroomlight, and Glowstone presets. Right-click places up to nine fixtures in a spaced 3×3 pattern on valid surfaces. |
-| Grove Wand | Sneak-right-click cycles Oak, Birch, Spruce, Jungle, and Cherry presets. Right-click plants up to 25 saplings on valid natural ground. |
+| Grove Wand | Sneak-right-click cycles Oak, Birch, Spruce, Jungle, and Cherry presets. Right-click plants up to 25 saplings in a five-by-five pattern with four-block spacing on valid natural ground. |
 | Shaper Wand | Sneak-right-click cycles Smooth, Flatten, Raise, and Lower. Normal right-click reshapes nearby natural terrain by up to three blocks per use. Player-built blocks and block entities are protected. |
 | Undo Wand | Reverses the latest successful Architect, Shaper, Grove, or Light operation when edited blocks have not since been changed. |
 
