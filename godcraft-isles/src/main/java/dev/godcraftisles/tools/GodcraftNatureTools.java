@@ -1,6 +1,7 @@
 package dev.godcraftisles.tools;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.block.Block;
@@ -95,9 +96,17 @@ public final class GodcraftNatureTools {
                 int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, px, pz);
                 if (y < level.getMinY() || y >= level.getMaxY()) continue;
                 BlockPos target = new BlockPos(px, y, pz);
-                if (!level.hasChunkAt(target) || !level.getWorldBorder().isWithinBounds(target)
+                BlockPos supportPos = target.below();
+                if (!level.hasChunkAt(target) || !level.hasChunkAt(supportPos)
+                        || supportPos.getY() < level.getMinY()
+                        || !level.getWorldBorder().isWithinBounds(target)
                         || !level.mayInteract(player, target) || level.getBlockEntity(target) != null
                         || !level.getBlockState(target).isAir()) continue;
+
+                // Even glowstone can float; require a real, dry, sturdy support surface.
+                BlockState support = level.getBlockState(supportPos);
+                if (!support.getFluidState().isEmpty() || level.getBlockEntity(supportPos) != null
+                        || !support.isFaceSturdy(level, supportPos, Direction.UP)) continue;
                 if (lamp.canSurvive(level, target)) plan.put(target, lamp);
             }
         }
