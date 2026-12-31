@@ -53,11 +53,13 @@
   "message.godcraftisles.operation.cancelled": "Operation cancelled: the area is protected, blocked, unloaded, or too large.",
   "message.godcraftisles.undo.none": "There is no recent God Tools operation to undo.",
   "message.godcraftisles.undo.wrong_world": "That undo belongs to another world. Return to the world where you made the edit.",
-  "message.godcraftisles.undo.done": "Undo restored %s blocks. Unchanged or protected blocks were left alone.",
+  "message.godcraftisles.undo.done": "Undo restored %s blocks. Blocks changed since the operation were left untouched.",
   "item.godcraftisles.undo_wand": "Undo Wand",
   "message.godcraftisles.grove.mode": "Grove preset: %s.",
   "message.godcraftisles.grove.planted": "Grove preset planted %s saplings.",
   "message.godcraftisles.light.mode": "Lighting preset: %s.",
   "message.godcraftisles.light.placed": "Lighting preset placed %s fixtures.",
-  "message.godcraftisles.operation.empty": "No valid empty positions were found for this preset."
+  "message.godcraftisles.operation.empty": "No valid empty positions were found for this preset.",
+  "message.godcraftisles.undo.pending": "Undo is waiting for unloaded or protected positions. Return to the edited area and try again.",
+  "message.godcraftisles.undo.stale": "Nothing was undone because every block in that operation has changed since then."
 }
