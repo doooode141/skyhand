@@ -53,7 +53,7 @@
   "message.godcraftisles.operation.cancelled": "Operation cancelled: the area is protected, blocked, unloaded, or too large.",
   "message.godcraftisles.undo.none": "There is no recent God Tools operation to undo.",
   "message.godcraftisles.undo.wrong_world": "That undo belongs to another world. Return to the world where you made the edit.",
-  "message.godcraftisles.undo.done": "Undo restored %s blocks. Blocks changed since the operation were left untouched.",
+  "message.godcraftisles.undo.done": "Undo restored %s blocks. Later changes were preserved; retry if any positions were unavailable.",
   "item.godcraftisles.undo_wand": "Undo Wand",
   "message.godcraftisles.grove.mode": "Grove preset: %s.",
   "message.godcraftisles.grove.planted": "Grove preset planted %s saplings.",
