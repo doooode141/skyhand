@@ -153,7 +153,14 @@ public final class GodToolItem extends Item {
                             chunkX + ", " + chunkZ);
                     case RELEASED -> message(serverPlayer, "message.godcraftisles.territory.released", InteractionResult.SUCCESS,
                             chunkX + ", " + chunkZ);
-                    case OWNED_BY_OTHER -> message(serverPlayer, "message.godcraftisles.territory.other", InteractionResult.FAIL);
+                    case OWNED_BY_OTHER -> {
+                        String currentOwner = territories.getOwner(chunkX, chunkZ);
+                        if (currentOwner != null && currentOwner.startsWith("team:")) {
+                            yield message(serverPlayer, "message.godcraftisles.territory.other_team", InteractionResult.FAIL,
+                                    currentOwner.substring("team:".length()));
+                        }
+                        yield message(serverPlayer, "message.godcraftisles.territory.other_player", InteractionResult.FAIL);
+                    }
                 };
             }
         };

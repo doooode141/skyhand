@@ -34,5 +34,7 @@
   "message.godcraftisles.territory.released": "Released chunk %s from your territory.",
   "message.godcraftisles.territory.other": "That chunk is already claimed by another player or faction.",
   "message.godcraftisles.territory.overworld": "Territory claims only work in the Overworld.",
-  "item.godcraftisles.territory_wand": "Territory Wand"
+  "item.godcraftisles.territory_wand": "Territory Wand",
+  "message.godcraftisles.territory.other_team": "This chunk belongs to the %s faction.",
+  "message.godcraftisles.territory.other_player": "This chunk is claimed by another player."
 }

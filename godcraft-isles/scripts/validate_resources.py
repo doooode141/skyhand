@@ -143,7 +143,7 @@ if tool_path.is_file():
     for token in (
         "HEAL", "NOURISH", "FLIGHT", "TELEPORT", "CLEAR_SKY", "RAIN",
         "PLATFORM", "LIGHT", "TREE", "WATER", "SETTLEMENT", "TERRITORY", "EntityTypes.VILLAGER.spawn",
-        "GodcraftTerritories.get(serverLevel)", "Level.OVERWORLD", "serverPlayer.getTeam()", "playerTeam.getName()", "team:",
+        "GodcraftTerritories.get(serverLevel)", "Level.OVERWORLD", "serverPlayer.getTeam()", "playerTeam.getName()", "team:", "territory.other_team", "territory.other_player",
         "Blocks.OAK_PLANKS", "Blocks.BELL", "instanceof ServerLevel",
         "serverLevel.setBlockAndUpdate", "serverLevel.mayInteract(player, placePos)",
     ):
