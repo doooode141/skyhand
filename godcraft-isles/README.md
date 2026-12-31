@@ -23,7 +23,7 @@ The island diameter value is a **generator scale target**, not a promise that ev
 
 ## World-building tools
 
-All ten main utility tools are in the **Godcraft Isles: God Tools** creative tab and require Creative mode.
+All eleven listed utility tools are in the **Godcraft Isles: God Tools** creative tab and require Creative mode.
 
 | Tool | What it does |
 | --- | --- |
@@ -37,6 +37,7 @@ All ten main utility tools are in the **Godcraft Isles: God Tools** creative tab
 | Light Wand | Places a 3×3 glowstone pattern in empty spaces around the clicked block. |
 | Grove Wand | Plants up to nine oak saplings in a spaced grove, checking the ground and sapling survival. |
 | Shaper Wand | Sneak-right-click cycles Smooth, Flatten, Raise, and Lower. Normal right-click reshapes nearby natural terrain by up to three blocks per use. Player-built blocks and block entities are protected. |
+| Undo Wand | Reverses the latest successful Architect or Shaper operation when the edited blocks have not since been changed. |
 
 The old Water Wand item remains registered for compatibility, but is no longer included in the main creative tab.
 
@@ -59,7 +60,7 @@ Architect and Shaper use a shared server-side edit pipeline:
 5. Validate the complete plan before applying the first edit.
 6. Record original block states for Undo. If an edit unexpectedly fails during application, previously applied edits are rolled back.
 
-These tools run on the logical server. Sneak-use mode selections are session-local and reset when the player leaves the server. The first version has no visual preview screen yet; action-bar messages report the active mode and result.
+These tools run on the logical server. Sneak-use mode selections and undo history are held in server memory and reset when the server or game process shuts down. The first version has no visual preview screen yet; action-bar messages report the active mode and result.
 
 ## Settlement Wand
 
