@@ -379,7 +379,6 @@ public final class GodcraftEditEngine {
 
             BlockState before = level.getBlockState(pos);
             if (before.hasBlockEntity() || after.hasBlockEntity()
-                    || !after.canSurvive(level, pos)
                     || (!before.isAir() && !isNaturalBlock(before))) {
                 return -1;
             }
