@@ -200,7 +200,7 @@ if edit_engine_path.is_file():
     ):
         if token not in edit_engine:
             errors.append(f"God Tools edit engine is missing safety behavior: {token}")
-    if "history.addLast(new UndoEntry(level, List.copyOf(applied)))" not in edit_engine:
+    if "history.addLast(new UndoEntry(new WeakReference<>(level), List.copyOf(applied)))" not in edit_engine:
         errors.append("God Tools edit engine does not record successful edits for undo.")
 else:
     errors.append("Missing God Tools edit engine source.")
