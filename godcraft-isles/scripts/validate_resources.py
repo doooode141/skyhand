@@ -102,10 +102,12 @@ else:
         errors.append("fabric.mod.json must require Java >=25")
     if "dev.godcraftisles.GodcraftIsles" not in metadata.get("entrypoints", {}).get("main", []):
         errors.append("Missing Godcraft Isles main entrypoint")
+    if "dev.godcraftisles.client.GodcraftIslesClient" not in metadata.get("entrypoints", {}).get("client", []):
+        errors.append("Missing Godcraft Isles client entrypoint for Island Settings")
 
 item_ids = [
     "spawn_wand", "heal_wand", "nourish_wand", "flight_wand", "teleport_wand",
-    "clear_sky_wand", "rain_wand", "platform_wand", "light_wand", "tree_wand", "water_wand", "settlement_wand", "territory_wand", "diplomacy_wand",
+    "clear_sky_wand", "rain_wand", "platform_wand", "light_wand", "tree_wand", "water_wand", "settlement_wand", "territory_wand", "diplomacy_wand", "terraform_wand",
 ]
 for item_id in item_ids:
     for required in (
@@ -125,6 +127,8 @@ required_sources = [
     "src/main/java/dev/godcraftisles/items/SpawnWandItem.java",
     "src/main/java/dev/godcraftisles/items/GodToolItem.java",
     "src/main/java/dev/godcraftisles/items/GodcraftTerritories.java",
+    "src/main/java/dev/godcraftisles/client/IslandSettingsScreen.java",
+    "src/main/java/dev/godcraftisles/client/GodcraftIslesClient.java",
 ]
 for relative in required_sources:
     if not (ROOT / relative).is_file():
@@ -144,7 +148,7 @@ if tool_path.is_file():
         "HEAL", "NOURISH", "FLIGHT", "TELEPORT", "CLEAR_SKY", "RAIN",
         "PLATFORM", "LIGHT", "TREE", "WATER", "SETTLEMENT", "TERRITORY", "DIPLOMACY", "EntityTypes.VILLAGER.spawn",
         "GodcraftTerritories.get(serverLevel)", "Level.OVERWORLD", "serverPlayer.getTeam()", "playerTeam.getName()", "team:", "territory.other_team", "territory.other_player", "cycleDiplomacy",
-        "Blocks.OAK_PLANKS", "Blocks.BELL", "Blocks.COMPOSTER", "Blocks.BARREL", "Blocks.LECTERN", "Blocks.SMITHING_TABLE", "workstations[homeIndex]", "instanceof ServerLevel",
+        "Blocks.OAK_PLANKS", "Blocks.BELL", "Blocks.COMPOSTER", "Blocks.BARREL", "Blocks.LECTERN", "Blocks.SMITHING_TABLE", "workstations[homeIndex]", "Heightmap.Types.MOTION_BLOCKING_NO_LEAVES", "Blocks.DIRT_PATH", "buildPath", "Blocks.OAK_STAIRS", "terraformArea", "case TERRAFORM", "instanceof ServerLevel",
         "serverLevel.setBlockAndUpdate", "serverLevel.mayInteract(player, placePos)",
     ):
         if token not in tool_code:
@@ -165,10 +169,12 @@ if tabs_path.is_file():
     for java_name in (
         "SPAWN_WAND", "HEAL_WAND", "NOURISH_WAND", "FLIGHT_WAND", "TELEPORT_WAND",
         "CLEAR_SKY_WAND", "RAIN_WAND", "PLATFORM_WAND", "LIGHT_WAND", "TREE_WAND", "WATER_WAND",
-        "SETTLEMENT_WAND", "TERRITORY_WAND", "DIPLOMACY_WAND",
+        "SETTLEMENT_WAND", "TERRITORY_WAND", "DIPLOMACY_WAND", "TERRAFORM_WAND",
     ):
         if f"output.accept(GodcraftItems.{java_name})" not in tabs_code:
             errors.append(f"God Tools creative tab is missing {java_name}")
+    if "output.accept(GodcraftItems.WATER_WAND)" in tabs_code:
+        errors.append("Water Wand should be hidden from the main creative tab; Terraform Wand replaces it.")
 
 territory_path = ROOT / "src/main/java/dev/godcraftisles/items/GodcraftTerritories.java"
 if territory_path.is_file():
@@ -177,6 +183,22 @@ if territory_path.is_file():
         if token not in territory_code:
             errors.append(f"Territory data source is missing persistence behavior: {token}")
 
+island_screen_path = ROOT / "src/main/java/dev/godcraftisles/client/IslandSettingsScreen.java"
+if island_screen_path.is_file():
+    island_code = island_screen_path.read_text(encoding="utf-8")
+    for token in ("DIAMETERS", "DENSITIES", "HEIGHTS", "SEA_LEVELS", "TEMPERATURES", "HUMIDITIES", "MOUNTAININESS", "DensityFunctions.noise", "updateDimensions", "setSeed"):
+        if token not in island_code:
+            errors.append(f"Island settings screen is missing customization: {token}")
+client_path = ROOT / "src/main/java/dev/godcraftisles/client/GodcraftIslesClient.java"
+if client_path.is_file():
+    client_code = client_path.read_text(encoding="utf-8")
+    if "ScreenEvents.AFTER_INIT" not in client_code or "Island Settings" not in client_code:
+        errors.append("Island Settings button is not registered on the create-world screen")
+continents = json_data.get("data/godcraftisles/worldgen/density_function/overworld/continents.json")
+if isinstance(continents, dict):
+    noise_input = continents.get("input", {}).get("left", {})
+    if noise_input.get("xz_scale", 1.0) > 0.15 or continents.get("input", {}).get("right", 0) < -0.2:
+        errors.append("Default Big Islands profile is still too small or ocean-heavy.")
 preset = json_data.get("data/minecraft/tags/worldgen/world_preset/normal.json")
 if not isinstance(preset, dict) or "godcraftisles:big_islands" not in preset.get("values", []):
     errors.append("Big Islands preset is not registered in minecraft:normal")
@@ -187,4 +209,4 @@ if errors:
         print(f" - {error}")
     raise SystemExit(1)
 
-print(f"Resource validation passed: {len(json_data)} JSON files; Big Islands, Spawn Wand, ten utility God Tools, Settlement Wand, Territory Wand, and Diplomacy Wand verified.")
+print(f"Resource validation passed: {len(json_data)} JSON files; custom island setup, upgraded settlements, terrain tools, and faction systems verified.")

@@ -12,9 +12,9 @@
   "message.godcraftisles.teleport": "Teleported above the selected block.",
   "message.godcraftisles.clear_sky": "The weather has been cleared.",
   "message.godcraftisles.rain": "Rain has started.",
-  "message.godcraftisles.platform": "Platform built: %s blocks placed.",
-  "message.godcraftisles.light": "Glowstone placed.",
-  "message.godcraftisles.tree": "Oak sapling planted.",
+  "message.godcraftisles.platform": "Large platform built: %s blocks placed.",
+  "message.godcraftisles.light": "Area lit: %s glowstone blocks placed.",
+  "message.godcraftisles.tree": "Grove planted: %s saplings placed.",
   "message.godcraftisles.water": "Water source placed.",
   "message.godcraftisles.no_space": "There is no safe empty space at that location.",
   "item.godcraftisles.spawn_wand": "Spawn Wand",
@@ -26,7 +26,7 @@
   "item.godcraftisles.rain_wand": "Rain Wand",
   "item.godcraftisles.platform_wand": "Platform Wand",
   "item.godcraftisles.light_wand": "Light Wand",
-  "item.godcraftisles.tree_wand": "Tree Wand",
+  "item.godcraftisles.tree_wand": "Grove Wand",
   "item.godcraftisles.water_wand": "Water Wand",
   "message.godcraftisles.settlement": "Settlement created: %s villagers spawned.",
   "item.godcraftisles.settlement_wand": "Settlement Wand",
@@ -43,5 +43,7 @@
   "message.godcraftisles.diplomacy.neutral": "Your faction is now neutral toward %s.",
   "message.godcraftisles.diplomacy.same": "That chunk belongs to your own faction.",
   "message.godcraftisles.diplomacy.not_claimed": "That chunk is not claimed by a faction.",
-  "item.godcraftisles.diplomacy_wand": "Diplomacy Wand"
+  "item.godcraftisles.diplomacy_wand": "Diplomacy Wand",
+  "item.godcraftisles.terraform_wand": "Terraform Wand",
+  "message.godcraftisles.terraform": "Terrain smoothed: %s columns reshaped."
 }

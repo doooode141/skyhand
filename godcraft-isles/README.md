@@ -1,20 +1,29 @@
 # Godcraft Isles
 
-A Fabric mod for **Minecraft Java 26.3**, developed in small stages.
+A Fabric mod for **Minecraft Java 26.3**. Godcraft Isles is being developed around large island worlds, world-building tools, settlements, and player-created factions.
 
-## Included features
+## Big Islands world setup
 
-### Stage 1 — Big Islands
+Create a **new** world, choose **Big Islands**, then open the **Island Settings** button on the Create World screen before starting the world.
 
-The Big Islands preset is registered from the supplied world-generation resources. It uses an ocean-focused Overworld noise setup and retains the vanilla Nether and End. The original 1,000–3,000 block island diameter target and the spawn-on-land goal still require an actual in-game test; they are not claimed as verified.
+The settings panel lets you customize:
 
-### Stage 2 — Spawn Wand
+| Setting | Options |
+| --- | --- |
+| Island diameter target | 1,000 to 7,000 blocks |
+| Island density | Very sparse, sparse, balanced, many islands, island chains |
+| Terrain height | Low, rolling, high, mountainous, extreme |
+| Sea level | 44, 52, 60, 63, 68, 74, 82 |
+| Temperature | Very cold, cool, temperate, warm, hot |
+| Humidity | Very dry, dry, normal, humid, tropical |
+| Mountain relief | Soft hills, rolling peaks, rugged, high mountains, alpine |
+| World seed | Uses Minecraft's actual world seed field |
 
-Hold a mob spawn egg in your offhand, hold the Spawn Wand in your main hand, then right-click a block. The wand uses the egg to select the mob, performs the spawn on the logical server, and does not consume the egg. Creative mode is required.
+The island diameter value is a **generator scale target**, not a promise that every island will measure exactly that many blocks from coast to coast. The profile changes continentalness noise to make larger landmasses possible; the chosen seed still affects their exact shape and placement. Nether and End settings remain vanilla.
 
-### Stage 3 — Ten God Tools
+## World-building tools
 
-All tools are in the **Godcraft Isles: God Tools** creative tab and require Creative mode.
+All ten main utility tools are in the **Godcraft Isles: God Tools** creative tab and require Creative mode.
 
 | Tool | What it does |
 | --- | --- |
@@ -24,26 +33,28 @@ All tools are in the **Godcraft Isles: God Tools** creative tab and require Crea
 | Teleport Wand | Teleports you just above the block you click. |
 | Clear Skies Wand | Clears rain and thunder. |
 | Rain Wand | Starts rain without thunder. |
-| Platform Wand | Builds a 5×5 stone-brick platform above the clicked block, filling air only. |
-| Light Wand | Places glowstone in an adjacent empty space. |
-| Tree Wand | Plants an oak sapling above the clicked block when it can survive there. |
-| Water Wand | Places a water source in an adjacent empty space. |
+| Platform Wand | Builds a 9×9 stone-brick platform with a polished-andesite border above the clicked block, filling air only. |
+| Light Wand | Places a 3×3 glowstone pattern in empty spaces around the clicked block. |
+| Grove Wand | Plants up to nine oak saplings in a spaced grove, checking the ground and sapling survival. |
+| Terraform Wand | Smooths a 17×17 patch of natural terrain toward the clicked surface height, blending the edges and avoiding player-built blocks. |
 
-Block placement is performed by the server and checks build interaction permission. Platform placement never overwrites existing blocks. The remaining single-block tools also require an empty target space.
+The old Water Wand item remains registered for compatibility, but is no longer included in the main creative tab.
 
-### Stage 4 — Settlement Wand
+## Settlement Wand
 
-The Settlement Wand creates up to four small oak huts around the clicked point, leaves existing blocks untouched, places a central bell when its target is free, adds a composter, barrel, lectern, and smithing table as job sites, and attempts to spawn one vanilla villager inside each hut. Villagers use Minecraft's normal AI and can claim these workstations to become farmers, fishers, librarians, and toolsmiths. This is still a starter settlement rather than a custom economy. Use it on reasonably flat land in Creative mode.
+The Settlement Wand reads the actual terrain surface before building. It creates up to four timber-and-stone houses with shallow foundations, corner logs, windows, stepped roofs, porches, job-site workstations, and villagers. Three-block-wide paths connect the homes to a central paved square and bell, with a small farm beside the village.
 
-### Stage 5 — Persistent Territories
+Houses on steep, obstructed, or protected plots are skipped rather than floated above the terrain. Villagers use vanilla Minecraft AI and can claim workstations to take professions. This is a starter settlement system, not yet a custom economy or detailed town simulation. Use it on reasonably open land in Creative mode.
 
-The Territory Wand claims the Overworld chunk containing the clicked block for the current player. Right-clicking the same chunk again releases it. A chunk already held by another player cannot be taken over with this wand. Claims are stored in world SavedData and survive save/reload. Vanilla scoreboard teams act as factions: use Minecraft team commands to create a team and add its members, and all team members share that faction’s territory. Players without a team claim chunks individually. This is the first faction-ownership layer; diplomacy and non-graphic relationships are still on the roadmap.
+## Territories and diplomacy
 
-### Stage 7 — Diplomacy Wand
+The Territory Wand claims the Overworld chunk containing the clicked block. Right-clicking the same chunk again releases it. Claims are stored in world SavedData and survive save/reload.
 
-The Diplomacy Wand works on a chunk claimed by another scoreboard team. A team member can cycle the relationship with that faction through Neutral → Allied → Rival → Neutral. Relationships are shared between the two factions and saved with the world. This is an abstract status system only; it does not trigger combat or damage entities.
+Vanilla scoreboard teams act as factions: create teams and add players with Minecraft's team commands, and all team members share their faction's territory. Players without a team claim chunks individually. A claim owned by another player or team cannot be taken over with the Territory Wand.
 
-## Toolchain pins
+The Diplomacy Wand works on a chunk claimed by another scoreboard team. A team member can cycle the relationship with that faction through **Neutral → Allied → Rival → Neutral**. Relationships are shared between factions and saved with the world. This is an abstract status system only; it does not trigger combat or damage entities.
+
+## Toolchain
 
 | Component | Version |
 | --- | --- |
@@ -56,36 +67,25 @@ The Diplomacy Wand works on a chunk claimed by another scoreboard team. A team m
 
 ## Build
 
-Install JDK 25 and Gradle 9.9.4, then run `gradle build`. The output JAR is written to `build/libs/`. The build task extracts `worldgen-resources.zip` and `godcraftisles-resources.zip`, then copies the tracked `.resource-overlay/` assets into `src/main/resources` before processing resources.
+Install JDK 25 and Gradle 9.9.4, then run **gradle build** from the project directory. The JAR is written to build/libs. The build extracts the two worldgen resource archives, then copies the tracked resource overlay into src/main/resources before processing resources.
 
-A local resource validator is available:
-
-    python3 scripts/validate_resources.py
+A resource validator is available at scripts/validate_resources.py.
 
 ## Install and test
 
 1. Install Fabric Loader for Minecraft 26.3.
-2. Put `godcraft-isles-0.8.0.jar` and a matching Fabric API JAR in your mods folder.
+2. Put godcraft-isles-0.9.0.jar and a matching Fabric API JAR in your mods folder.
 3. Create a **new** world and select **Big Islands**.
-4. Find the **Godcraft Isles: God Tools** creative tab.
-5. Test the Spawn Wand with a spawn egg in your offhand. Right-click blocks with the other tools to use them.
-6. Try the Settlement Wand on flat land to create huts and spawn villagers.
-7. Use the Territory Wand to claim and release Overworld chunks.
-8. Create two scoreboard teams with `/team add` and `/team join`, claim chunks for each team, then use the Diplomacy Wand on the other team’s claimed chunk to cycle the relationship.
+4. Open **Island Settings**, adjust the island profile and seed, then apply the settings.
+5. Find the **Godcraft Isles: God Tools** creative tab.
+6. Try Terraform, Platform, Grove, and Light to build up an island.
+7. Use the Settlement Wand on reasonably open terrain.
+8. Use the Territory Wand and Diplomacy Wand with scoreboard teams to test the faction systems.
 
-Existing chunks in existing worlds are not retroactively changed by world-generation settings.
-
-## Roadmap
-
-1. Big Islands world generation.
-2. Spawn Wand.
-3. Ten god tools.
-4. Basic villager settlement (first layer complete; custom population/economy logic remains).
-5. Persistent territories with shared scoreboard-team ownership (first layer complete).
-6. Faction diplomacy and abstract non-graphic relationships.
+World-generation changes do not retroactively change already-generated chunks in existing worlds.
 
 ## Current limitations
 
-- The resource validator checks JSON syntax, namespaces, world-preset references, item models/textures, item registration names, persistent diplomacy data, and expected source features. It is not a substitute for a successful Gradle build or an in-game test.
-- The GitHub Actions build has previously remained queued before starting. No compiled JAR or Minecraft client test is claimed until a build completes and the mod is launched.
-- The target island diameter and spawn placement remain unverified in-game.
+- The resource validator and GitHub build check syntax, resources, and Java compilation. They do not replace a Minecraft client play-test.
+- The island scale options are relative generation targets; exact coast-to-coast measurements and spawn-on-land behavior still need in-game verification.
+- Villagers use vanilla AI. A custom economy, population growth, and more advanced faction behavior are still future work.

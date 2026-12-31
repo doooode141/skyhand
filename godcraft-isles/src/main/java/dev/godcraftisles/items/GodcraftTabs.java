@@ -31,7 +31,7 @@ public final class GodcraftTabs {
                     output.accept(GodcraftItems.PLATFORM_WAND);
                     output.accept(GodcraftItems.LIGHT_WAND);
                     output.accept(GodcraftItems.TREE_WAND);
-                    output.accept(GodcraftItems.WATER_WAND);
+                    output.accept(GodcraftItems.TERRAFORM_WAND);
                     output.accept(GodcraftItems.SETTLEMENT_WAND);
                     output.accept(GodcraftItems.TERRITORY_WAND);
                     output.accept(GodcraftItems.DIPLOMACY_WAND);
