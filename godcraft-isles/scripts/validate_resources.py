@@ -200,13 +200,23 @@ if edit_engine_path.is_file():
         "level.mayInteract(player, pos)", "level.hasChunkAt(pos)",
         "level.getWorldBorder().isWithinBounds(pos)", "level.getBlockEntity(pos)",
         "before.hasBlockEntity()", "after.hasBlockEntity()",
-        "!after.canSurvive(level, pos)", "selected instanceof FallingBlock",
+        "selected instanceof FallingBlock",
         "Never leave a partially-built platform",
     ):
         if token not in edit_engine:
             errors.append(f"God Tools edit engine is missing safety behavior: {token}")
     if "history.addLast(new UndoEntry(new WeakReference<>(level), List.copyOf(applied)))" not in edit_engine:
         errors.append("God Tools edit engine does not record successful edits for undo.")
+    nature_apply_start = edit_engine.find("public static int applyNaturePlan(")
+    nature_apply_end = edit_engine.find("public static int undoLast(", nature_apply_start)
+    nature_apply = edit_engine[nature_apply_start:nature_apply_end]
+    if "state.canSurvive(level, pos)" not in nature_apply:
+        errors.append("Nature presets must validate sapling/light support before applying.")
+    generic_apply_start = edit_engine.find("private static int apply(")
+    generic_apply_end = edit_engine.find("private static boolean isEditablePosition(", generic_apply_start)
+    generic_apply = edit_engine[generic_apply_start:generic_apply_end]
+    if "after.canSurvive(level, pos)" in generic_apply:
+        errors.append("The generic edit path must allow Shaper support blocks planned in the same operation.")
 else:
     errors.append("Missing God Tools edit engine source.")
 
