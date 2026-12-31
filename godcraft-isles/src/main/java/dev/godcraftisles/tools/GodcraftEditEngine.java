@@ -14,7 +14,6 @@ import java.lang.ref.WeakReference;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;
-import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -31,13 +30,14 @@ public final class GodcraftEditEngine {
     public static final int MAX_BLOCK_EDITS = 4096;
     private static final int MAX_UNDO_OPERATIONS = 4;
     private static final int MAX_HISTORY_PLAYERS = 32;
+    private static final int MAX_TRACKED_MODE_PLAYERS = 128;
     private static final int MAX_UNDO_BLOCKS_PER_PLAYER = 4096;
     private static final int SHAPER_RADIUS = 6;
 
     private static final ArchitectMode[] ARCHITECT_MODES = ArchitectMode.values();
     private static final ShaperMode[] SHAPER_MODES = ShaperMode.values();
-    private static final Map<UUID, Integer> architectModes = new HashMap<>();
-    private static final Map<UUID, Integer> shaperModes = new HashMap<>();
+    private static final Map<UUID, Integer> architectModes = new LinkedHashMap<>();
+    private static final Map<UUID, Integer> shaperModes = new LinkedHashMap<>();
     // Insertion order is used as a small LRU so idle players do not retain history forever.
     private static final Map<UUID, Deque<UndoEntry>> undoHistory = new LinkedHashMap<>();
 
@@ -68,8 +68,7 @@ public final class GodcraftEditEngine {
     /** Sneak-use cycles PLATFORM -> BRIDGE -> WALL. */
     public static String cycleArchitectMode(ServerPlayer player) {
         int next = (architectModes.getOrDefault(player.getUUID(), 0) + 1) % ARCHITECT_MODES.length;
-        architectModes.remove(player.getUUID());
-        architectModes.put(player.getUUID(), next);
+        rememberMode(architectModes, player.getUUID(), next);
         return switch (ARCHITECT_MODES[next]) {
             case PLATFORM -> "Platform";
             case BRIDGE -> "Bridge";
@@ -80,8 +79,7 @@ public final class GodcraftEditEngine {
     /** Sneak-use cycles SMOOTH -> FLATTEN -> RAISE -> LOWER. */
     public static String cycleShaperMode(ServerPlayer player) {
         int next = (shaperModes.getOrDefault(player.getUUID(), 0) + 1) % SHAPER_MODES.length;
-        shaperModes.remove(player.getUUID());
-        shaperModes.put(player.getUUID(), next);
+        rememberMode(shaperModes, player.getUUID(), next);
         return switch (SHAPER_MODES[next]) {
             case SMOOTH -> "Smooth";
             case FLATTEN -> "Flatten";
@@ -195,8 +193,9 @@ public final class GodcraftEditEngine {
             }
         }
 
+        int plannedColumns = countChangedColumns(level, plan);
         int changedBlocks = apply(level, player, plan);
-        return changedBlocks < 0 ? changedBlocks : (changedBlocks == 0 ? 0 : countChangedColumns(level, plan));
+        return changedBlocks < 0 ? changedBlocks : (changedBlocks == 0 ? 0 : plannedColumns);
     }
 
     /** Applies a bounded, prevalidated nature/lighting plan and records it for Undo. */
@@ -289,6 +288,15 @@ public final class GodcraftEditEngine {
         if (restored == 0 && !pending.isEmpty()) return -2;
         if (restored == 0) return -3;
         return restored;
+    }
+
+    private static void rememberMode(Map<UUID, Integer> modes, UUID playerId, int mode) {
+        modes.remove(playerId);
+        modes.put(playerId, mode);
+        while (modes.size() > MAX_TRACKED_MODE_PLAYERS) {
+            UUID oldestTrackedPlayer = modes.keySet().iterator().next();
+            modes.remove(oldestTrackedPlayer);
+        }
     }
 
     private static BlockState selectedMaterial(ServerPlayer player) {
