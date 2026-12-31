@@ -7,6 +7,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.FallingBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
 
@@ -304,7 +305,12 @@ public final class GodcraftEditEngine {
         Block selected = Block.byItem(offhand.getItem());
         if (selected == Blocks.AIR) return Blocks.STONE_BRICKS.defaultBlockState();
         BlockState state = selected.defaultBlockState();
-        if (state.hasBlockEntity()) return Blocks.STONE_BRICKS.defaultBlockState();
+        // Unsupported and gravity-driven blocks are poor structure materials: they
+        // can vanish, fall away, or invalidate the Undo snapshot immediately.
+        if (state.hasBlockEntity() || selected instanceof FallingBlock
+                || !state.getFluidState().isEmpty()) {
+            return Blocks.STONE_BRICKS.defaultBlockState();
+        }
         return state;
     }
 
@@ -373,6 +379,7 @@ public final class GodcraftEditEngine {
 
             BlockState before = level.getBlockState(pos);
             if (before.hasBlockEntity() || after.hasBlockEntity()
+                    || !after.canSurvive(level, pos)
                     || (!before.isAir() && !isNaturalBlock(before))) {
                 return -1;
             }
@@ -386,7 +393,8 @@ public final class GodcraftEditEngine {
             // Re-check immediately before each write: earlier neighbor updates may have
             // changed a later target after the initial plan validation.
             if (!isEditablePosition(level, player, pos)
-                    || !level.getBlockState(pos).equals(delta.before())) {
+                    || !level.getBlockState(pos).equals(delta.before())
+                    || !delta.after().canSurvive(level, pos)) {
                 rollback(level, applied);
                 return -1;
             }
