@@ -193,8 +193,10 @@ edit_engine_path = ROOT / "src/main/java/dev/godcraftisles/tools/GodcraftEditEng
 if edit_engine_path.is_file():
     edit_engine = edit_engine_path.read_text(encoding="utf-8")
     for token in (
-        "MAX_BLOCK_EDITS", "MAX_UNDO_OPERATIONS", "cycleArchitectMode",
-        "cycleShaperMode", "buildArchitect", "shapeTerrain", "undoLast",
+        "MAX_BLOCK_EDITS", "MAX_UNDO_OPERATIONS", "MAX_HISTORY_PLAYERS",
+        "MAX_UNDO_BLOCKS_PER_PLAYER", "cycleArchitectMode", "cycleShaperMode",
+        "buildArchitect", "shapeTerrain", "applyNaturePlan", "undoLast",
+        "isEditablePosition", "rollback(level, applied)",
         "level.mayInteract(player, pos)", "level.hasChunkAt(pos)",
         "level.getWorldBorder().isWithinBounds(pos)", "level.getBlockEntity(pos)",
         "before.hasBlockEntity()", "after.hasBlockEntity()",
@@ -211,9 +213,11 @@ nature_path = ROOT / "src/main/java/dev/godcraftisles/tools/GodcraftNatureTools.
 if nature_path.is_file():
     nature_code = nature_path.read_text(encoding="utf-8")
     for token in (
-        "MAX_PLACEMENTS", "level.hasChunkAt(new BlockPos(px, clicked.getY(), pz))",
-        "GodcraftEditEngine.applyNaturePlan", "isPlantableGround",
-        "Blocks.CHERRY_SAPLING", "Blocks.SEA_LANTERN", "Blocks.SHROOMLIGHT",
+        "MAX_GROVE_PLACEMENTS", "MAX_LIGHT_PLACEMENTS",
+        "level.hasChunkAt(new BlockPos(px, clicked.getY(), pz))",
+        "ground.getY() < level.getMinY()", "GodcraftEditEngine.applyNaturePlan",
+        "isPlantableGround", "Blocks.CHERRY_SAPLING", "Blocks.SEA_LANTERN",
+        "Blocks.SHROOMLIGHT", "x += 4",
     ):
         if token not in nature_code:
             errors.append(f"Nature tools are missing safe preset behavior: {token}")
@@ -222,7 +226,8 @@ nature_wand_path = ROOT / "src/main/java/dev/godcraftisles/items/GodcraftNatureW
 if nature_wand_path.is_file():
     nature_wand_code = nature_wand_path.read_text(encoding="utf-8")
     for token in ("player.getAbilities().instabuild", "message.godcraftisles.operation.cancelled",
-                  "message.godcraftisles.operation.empty"):
+                  "message.godcraftisles.operation.empty", "message.godcraftisles.undo.pending",
+                  "message.godcraftisles.undo.stale"):
         if token not in nature_wand_code:
             errors.append(f"Nature wand is missing required feedback or permission check: {token}")
 island_screen_path = ROOT / "src/main/java/dev/godcraftisles/client/IslandSettingsScreen.java"
