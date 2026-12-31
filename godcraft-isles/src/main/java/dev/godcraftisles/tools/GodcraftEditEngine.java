@@ -67,14 +67,23 @@ public final class GodcraftEditEngine {
     public static String cycleArchitectMode(ServerPlayer player) {
         int next = (architectModes.getOrDefault(player.getUUID(), 0) + 1) % ARCHITECT_MODES.length;
         architectModes.put(player.getUUID(), next);
-        return ARCHITECT_MODES[next].name();
+        return switch (ARCHITECT_MODES[next]) {
+            case PLATFORM -> "Platform";
+            case BRIDGE -> "Bridge";
+            case WALL -> "Wall";
+        };
     }
 
     /** Sneak-use cycles SMOOTH -> FLATTEN -> RAISE -> LOWER. */
     public static String cycleShaperMode(ServerPlayer player) {
         int next = (shaperModes.getOrDefault(player.getUUID(), 0) + 1) % SHAPER_MODES.length;
         shaperModes.put(player.getUUID(), next);
-        return SHAPER_MODES[next].name();
+        return switch (SHAPER_MODES[next]) {
+            case SMOOTH -> "Smooth";
+            case FLATTEN -> "Flatten";
+            case RAISE -> "Raise";
+            case LOWER -> "Lower";
+        };
     }
 
     public static int buildArchitect(ServerLevel level, ServerPlayer player, BlockPos clicked) {
