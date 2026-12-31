@@ -16,27 +16,17 @@ dependencies {
     implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
 }
 
-tasks.register("extractWorldgenResources") {
-    def resourceArchives = ["worldgen-resources.zip", "godcraftisles-resources.zip"]
-    def outputDir = layout.projectDirectory.dir("src/main/resources")
-    inputs.files(resourceArchives.collect { layout.projectDirectory.file(it) })
-    inputs.dir(layout.projectDirectory.dir(".resource-overlay"))
-    outputs.dir(outputDir)
+def resourceArchives = ["worldgen-resources.zip", "godcraftisles-resources.zip"].collect { file(it) }
+def overlayDirectory = layout.projectDirectory.dir(".resource-overlay")
+def extractedResourcesDirectory = layout.projectDirectory.dir("src/main/resources")
 
-    doLast {
-        delete(outputDir)
-        resourceArchives.each { archiveName ->
-            copy {
-                from zipTree(file(archiveName))
-                into outputDir
-            }
-        }
-        // Tracked source overlay contains the current metadata and all tool assets.
-        copy {
-            from layout.projectDirectory.dir(".resource-overlay")
-            into outputDir
-        }
+tasks.register("extractWorldgenResources", Sync) {
+    // Sync removes stale output files, then overlays the tracked current metadata/assets.
+    resourceArchives.each { archive ->
+        from(zipTree(archive))
     }
+    from(overlayDirectory)
+    into(extractedResourcesDirectory)
 }
 
 tasks.named("processResources").configure {
