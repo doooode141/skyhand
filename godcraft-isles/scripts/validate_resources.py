@@ -144,7 +144,7 @@ if tool_path.is_file():
         "HEAL", "NOURISH", "FLIGHT", "TELEPORT", "CLEAR_SKY", "RAIN",
         "PLATFORM", "LIGHT", "TREE", "WATER", "SETTLEMENT", "TERRITORY", "DIPLOMACY", "EntityTypes.VILLAGER.spawn",
         "GodcraftTerritories.get(serverLevel)", "Level.OVERWORLD", "serverPlayer.getTeam()", "playerTeam.getName()", "team:", "territory.other_team", "territory.other_player", "cycleDiplomacy",
-        "Blocks.OAK_PLANKS", "Blocks.BELL", "instanceof ServerLevel",
+        "Blocks.OAK_PLANKS", "Blocks.BELL", "Blocks.COMPOSTER", "Blocks.BARREL", "Blocks.LECTERN", "Blocks.SMITHING_TABLE", "workstations[homeIndex]", "instanceof ServerLevel",
         "serverLevel.setBlockAndUpdate", "serverLevel.mayInteract(player, placePos)",
     ):
         if token not in tool_code:
@@ -173,7 +173,7 @@ if tabs_path.is_file():
 territory_path = ROOT / "src/main/java/dev/godcraftisles/items/GodcraftTerritories.java"
 if territory_path.is_file():
     territory_code = territory_path.read_text(encoding="utf-8")
-    for token in ("extends SavedData", "new SavedDataType<>", "getDataStorage().computeIfAbsent(TYPE)", "setDirty()", "Codec.STRING.listOf()", "isValidOwner", "cycleDiplomacy", "DiplomaticStatus", "Base64.getUrlEncoder()"):
+    for token in ("extends SavedData", "new SavedDataType<>", "getDataStorage().computeIfAbsent(TYPE)", "setDirty()", "Codec.STRING.listOf()", "isValidOwner", "cycleDiplomacy", "DiplomaticStatus", "Base64.getUrlEncoder()", "diplomacy|"):
         if token not in territory_code:
             errors.append(f"Territory data source is missing persistence behavior: {token}")
 

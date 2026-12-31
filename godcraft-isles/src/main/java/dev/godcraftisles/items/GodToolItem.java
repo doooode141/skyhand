@@ -202,8 +202,15 @@ public final class GodToolItem extends Item {
     private static int buildSettlement(ServerLevel level, ServerPlayer player, BlockPos origin) {
         int villagers = 0;
         int[][] homes = {{-6, -6}, {6, -6}, {-6, 6}, {6, 6}};
+        BlockState[] workstations = {
+                Blocks.COMPOSTER.defaultBlockState(),
+                Blocks.BARREL.defaultBlockState(),
+                Blocks.LECTERN.defaultBlockState(),
+                Blocks.SMITHING_TABLE.defaultBlockState()
+        };
 
-        for (int[] home : homes) {
+        for (int homeIndex = 0; homeIndex < homes.length; homeIndex++) {
+            int[] home = homes[homeIndex];
             int centerX = home[0];
             int centerZ = home[1];
             int inwardWallX = centerX < 0 ? 2 : -2;
@@ -224,6 +231,8 @@ public final class GodToolItem extends Item {
                             Blocks.OAK_PLANKS.defaultBlockState());
                 }
             }
+
+            placeIfAir(level, player, origin.offset(centerX + 1, 1, centerZ + 1), workstations[homeIndex]);
 
             BlockPos villagerPos = origin.offset(centerX, 1, centerZ);
             if (level.getBlockState(villagerPos).isAir()

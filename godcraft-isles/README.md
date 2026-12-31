@@ -33,7 +33,7 @@ Block placement is performed by the server and checks build interaction permissi
 
 ### Stage 4 — Settlement Wand
 
-The Settlement Wand creates up to four small oak huts around the clicked point, leaves existing blocks untouched, places a central bell when its target is free, and attempts to spawn one vanilla villager inside each hut. The villagers use Minecraft's normal villager AI; this is the first basic settlement layer, not yet a custom economy or faction system. Use it on reasonably flat land in Creative mode.
+The Settlement Wand creates up to four small oak huts around the clicked point, leaves existing blocks untouched, places a central bell when its target is free, adds a composter, barrel, lectern, and smithing table as job sites, and attempts to spawn one vanilla villager inside each hut. Villagers use Minecraft's normal AI and can claim these workstations to become farmers, fishers, librarians, and toolsmiths. This is still a starter settlement rather than a custom economy. Use it on reasonably flat land in Creative mode.
 
 ### Stage 5 — Persistent Territories
 
@@ -65,7 +65,7 @@ A local resource validator is available:
 ## Install and test
 
 1. Install Fabric Loader for Minecraft 26.3.
-2. Put `godcraft-isles-0.7.0.jar` and a matching Fabric API JAR in your mods folder.
+2. Put `godcraft-isles-0.8.0.jar` and a matching Fabric API JAR in your mods folder.
 3. Create a **new** world and select **Big Islands**.
 4. Find the **Godcraft Isles: God Tools** creative tab.
 5. Test the Spawn Wand with a spawn egg in your offhand. Right-click blocks with the other tools to use them.
@@ -86,6 +86,6 @@ Existing chunks in existing worlds are not retroactively changed by world-genera
 
 ## Current limitations
 
-- The resource validator checks JSON syntax, namespaces, world-preset references, item models/textures, item registration names, and expected source features. It is not a substitute for a successful Gradle build or an in-game test.
+- The resource validator checks JSON syntax, namespaces, world-preset references, item models/textures, item registration names, persistent diplomacy data, and expected source features. It is not a substitute for a successful Gradle build or an in-game test.
 - The GitHub Actions build has previously remained queued before starting. No compiled JAR or Minecraft client test is claimed until a build completes and the mod is launched.
 - The target island diameter and spawn placement remain unverified in-game.
