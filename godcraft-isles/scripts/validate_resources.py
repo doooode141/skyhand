@@ -143,7 +143,7 @@ if tool_path.is_file():
     for token in (
         "HEAL", "NOURISH", "FLIGHT", "TELEPORT", "CLEAR_SKY", "RAIN",
         "PLATFORM", "LIGHT", "TREE", "WATER", "SETTLEMENT", "TERRITORY", "EntityTypes.VILLAGER.spawn",
-        "GodcraftTerritories.get(serverLevel)", "Level.OVERWORLD",
+        "GodcraftTerritories.get(serverLevel)", "Level.OVERWORLD", "serverPlayer.getTeam()", "playerTeam.getName()", "team:",
         "Blocks.OAK_PLANKS", "Blocks.BELL", "instanceof ServerLevel",
         "serverLevel.setBlockAndUpdate", "serverLevel.mayInteract(player, placePos)",
     ):
@@ -173,7 +173,7 @@ if tabs_path.is_file():
 territory_path = ROOT / "src/main/java/dev/godcraftisles/items/GodcraftTerritories.java"
 if territory_path.is_file():
     territory_code = territory_path.read_text(encoding="utf-8")
-    for token in ("extends SavedData", "new SavedDataType<>", "getDataStorage().computeIfAbsent(TYPE)", "setDirty()", "Codec.STRING.listOf()"):
+    for token in ("extends SavedData", "new SavedDataType<>", "getDataStorage().computeIfAbsent(TYPE)", "setDirty()", "Codec.STRING.listOf()", "isValidOwner"):
         if token not in territory_code:
             errors.append(f"Territory data source is missing persistence behavior: {token}")
 

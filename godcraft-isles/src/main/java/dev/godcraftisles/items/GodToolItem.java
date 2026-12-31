@@ -143,7 +143,11 @@ public final class GodToolItem extends Item {
                 int chunkX = clicked.getX() >> 4;
                 int chunkZ = clicked.getZ() >> 4;
                 GodcraftTerritories territories = GodcraftTerritories.get(serverLevel);
-                GodcraftTerritories.ClaimResult result = territories.toggleClaim(chunkX, chunkZ, serverPlayer.getUUID());
+                var playerTeam = serverPlayer.getTeam();
+                String ownerKey = playerTeam == null
+                        ? serverPlayer.getUUID().toString()
+                        : "team:" + playerTeam.getName();
+                GodcraftTerritories.ClaimResult result = territories.toggleClaim(chunkX, chunkZ, ownerKey);
                 yield switch (result) {
                     case CLAIMED -> message(serverPlayer, "message.godcraftisles.territory.claimed", InteractionResult.SUCCESS,
                             chunkX + ", " + chunkZ);

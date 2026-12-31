@@ -20,6 +20,6 @@ public final class GodcraftIsles implements ModInitializer {
     public void onInitialize() {
         GodcraftItems.initialize();
         GodcraftTabs.initialize();
-        LOGGER.info("Godcraft Isles initialized: Big Islands, Spawn Wand, God Tools, Settlement Wand, and Territory Wand are registered.");
+        LOGGER.info("Godcraft Isles initialized: Big Islands, Spawn Wand, God Tools, Settlement Wand, and faction-aware Territory Wand are registered.");
     }
 }

@@ -37,7 +37,7 @@ The Settlement Wand creates up to four small oak huts around the clicked point, 
 
 ### Stage 5 — Persistent Territories
 
-The Territory Wand claims the Overworld chunk containing the clicked block for the current player. Right-clicking the same chunk again releases it. A chunk already held by another player cannot be taken over with this wand. Claims are stored in world SavedData and survive save/reload. This is the foundation for later faction ownership and diplomacy; it does not yet create factions or simulate conflict.
+The Territory Wand claims the Overworld chunk containing the clicked block for the current player. Right-clicking the same chunk again releases it. A chunk already held by another player cannot be taken over with this wand. Claims are stored in world SavedData and survive save/reload. Vanilla scoreboard teams act as factions: use Minecraft team commands to create a team and add its members, and all team members share that faction’s territory. Players without a team claim chunks individually. This is the first faction-ownership layer; diplomacy and non-graphic relationships are still on the roadmap.
 
 ## Toolchain pins
 
@@ -61,7 +61,7 @@ A local resource validator is available:
 ## Install and test
 
 1. Install Fabric Loader for Minecraft 26.3.
-2. Put `godcraft-isles-0.5.0.jar` and a matching Fabric API JAR in your mods folder.
+2. Put `godcraft-isles-0.6.0.jar` and a matching Fabric API JAR in your mods folder.
 3. Create a **new** world and select **Big Islands**.
 4. Find the **Godcraft Isles: God Tools** creative tab.
 5. Test the Spawn Wand with a spawn egg in your offhand. Right-click blocks with the other tools to use them.
@@ -76,8 +76,8 @@ Existing chunks in existing worlds are not retroactively changed by world-genera
 2. Spawn Wand.
 3. Ten god tools.
 4. Basic villager settlement (first layer complete; custom population/economy logic remains).
-5. Persistent player territories (first layer complete).
-6. Factions, diplomacy, and abstract non-graphic relationships.
+5. Persistent territories with shared scoreboard-team ownership (first layer complete).
+6. Faction diplomacy and abstract non-graphic relationships.
 
 ## Current limitations
 

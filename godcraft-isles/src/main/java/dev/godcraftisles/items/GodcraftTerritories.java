@@ -45,7 +45,7 @@ public final class GodcraftTerritories extends SavedData {
             if (separator <= 0 || separator == entry.length() - 1) continue;
             String chunkKey = entry.substring(0, separator);
             String ownerId = entry.substring(separator + 1);
-            if (chunkKey.matches("-?\\d+,-?\\d+") && isUuid(ownerId)) {
+            if (chunkKey.matches("-?\\d+,-?\\d+") && isValidOwner(ownerId)) {
                 owners.put(chunkKey, ownerId);
             }
         }
@@ -55,9 +55,9 @@ public final class GodcraftTerritories extends SavedData {
         return level.getServer().overworld().getDataStorage().computeIfAbsent(TYPE);
     }
 
-    public ClaimResult toggleClaim(int chunkX, int chunkZ, UUID playerId) {
+    public ClaimResult toggleClaim(int chunkX, int chunkZ, String ownerId) {
         String key = chunkX + "," + chunkZ;
-        String ownerId = playerId.toString();
+        if (ownerId == null || ownerId.isBlank()) return ClaimResult.OWNED_BY_OTHER;
         String currentOwner = owners.get(key);
 
         if (currentOwner == null) {
@@ -90,7 +90,8 @@ public final class GodcraftTerritories extends SavedData {
         return entries;
     }
 
-    private static boolean isUuid(String value) {
+    private static boolean isValidOwner(String value) {
+        if (value.startsWith("team:")) return value.length() > "team:".length();
         try {
             UUID.fromString(value);
             return true;
