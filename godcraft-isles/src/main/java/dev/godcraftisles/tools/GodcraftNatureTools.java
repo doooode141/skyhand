@@ -14,7 +14,8 @@ import java.util.UUID;
 
 /** Safe, bounded nature and lighting presets for the Godcraft Isles utility wands. */
 public final class GodcraftNatureTools {
-    private static final int MAX_PLACEMENTS = 25;
+    private static final int MAX_GROVE_PLACEMENTS = 25;
+    private static final int MAX_LIGHT_PLACEMENTS = 9;
     private static final int MAX_TRACKED_PLAYERS = 128;
     private static final Map<UUID, Integer> groveModes = new LinkedHashMap<>();
     private static final Map<UUID, Integer> lightModes = new LinkedHashMap<>();
@@ -53,8 +54,9 @@ public final class GodcraftNatureTools {
             default -> Blocks.OAK_SAPLING;
         };
         Map<BlockPos, BlockState> plan = new LinkedHashMap<>();
-        for (int x = -4; x <= 4; x += 2) {
-            for (int z = -4; z <= 4; z += 2) {
+        // Nine fixtures with generous spacing: a useful area-lighting pattern without a dense grid.
+        for (int x = -4; x <= 4; x += 4) {
+            for (int z = -4; z <= 4; z += 4) {
                 int px = clicked.getX() + x;
                 int pz = clicked.getZ() + z;
                 // Check the column is already loaded before asking the heightmap for its surface.
@@ -62,7 +64,9 @@ public final class GodcraftNatureTools {
                 int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, px, pz) - 1;
                 BlockPos ground = new BlockPos(px, y, pz);
                 BlockPos target = ground.above();
-                if (!level.hasChunkAt(ground) || !level.hasChunkAt(target)
+                if (ground.getY() < level.getMinY() || ground.getY() >= level.getMaxY()
+                        || target.getY() < level.getMinY() || target.getY() >= level.getMaxY()
+                        || !level.hasChunkAt(ground) || !level.hasChunkAt(target)
                         || !level.getWorldBorder().isWithinBounds(target)
                         || !level.mayInteract(player, target) || level.getBlockEntity(target) != null
                         || !level.getBlockState(target).isAir()
@@ -71,7 +75,7 @@ public final class GodcraftNatureTools {
                 if (state.canSurvive(level, target)) plan.put(target, state);
             }
         }
-        return applySafePlan(level, player, plan);
+        return applySafePlan(level, player, plan, MAX_GROVE_PLACEMENTS);
     }
 
     public static int placeLighting(ServerLevel level, ServerPlayer player, BlockPos clicked) {
@@ -88,6 +92,7 @@ public final class GodcraftNatureTools {
                 int pz = clicked.getZ() + z;
                 if (!level.hasChunkAt(new BlockPos(px, clicked.getY(), pz))) continue;
                 int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, px, pz);
+                if (y < level.getMinY() || y >= level.getMaxY()) continue;
                 BlockPos target = new BlockPos(px, y, pz);
                 if (!level.hasChunkAt(target) || !level.getWorldBorder().isWithinBounds(target)
                         || !level.mayInteract(player, target) || level.getBlockEntity(target) != null
@@ -95,16 +100,18 @@ public final class GodcraftNatureTools {
                 if (lamp.canSurvive(level, target)) plan.put(target, lamp);
             }
         }
-        return applySafePlan(level, player, plan);
+        return applySafePlan(level, player, plan, MAX_LIGHT_PLACEMENTS);
     }
 
     private static int applySafePlan(ServerLevel level, ServerPlayer player,
-                                     Map<BlockPos, BlockState> plan) {
-        if (plan.isEmpty() || plan.size() > MAX_PLACEMENTS) return 0;
+                                     Map<BlockPos, BlockState> plan, int maxPlacements) {
+        if (plan.isEmpty()) return 0;
+        if (plan.size() > maxPlacements) return -1;
         return GodcraftEditEngine.applyNaturePlan(level, player, plan);
     }
 
     private static void remember(Map<UUID, Integer> modes, UUID player, int mode) {
+        modes.remove(player);
         modes.put(player, mode);
         while (modes.size() > MAX_TRACKED_PLAYERS) {
             UUID oldest = modes.keySet().iterator().next();
