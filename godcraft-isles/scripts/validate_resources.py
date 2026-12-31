@@ -110,11 +110,14 @@ item_ids = [
     "clear_sky_wand", "rain_wand", "platform_wand", "light_wand", "tree_wand", "water_wand", "settlement_wand", "territory_wand", "diplomacy_wand", "terraform_wand",
 ]
 for item_id in item_ids:
-    for required in (
+    required_assets = [
         f"assets/godcraftisles/items/{item_id}.json",
         f"assets/godcraftisles/models/item/{item_id}.json",
-        f"assets/godcraftisles/textures/item/{item_id}.png",
-    ):
+    ]
+    # Undo Wand deliberately reuses Minecraft clock artwork.
+    if item_id != "undo_wand":
+        required_assets.append(f"assets/godcraftisles/textures/item/{item_id}.png")
+    for required in required_assets:
         if required not in files:
             errors.append(f"Missing required item asset: {required}")
     if f"item.godcraftisles.{item_id}" not in (json_data.get("assets/godcraftisles/lang/en_us.json") or {}):
@@ -127,6 +130,7 @@ required_sources = [
     "src/main/java/dev/godcraftisles/items/SpawnWandItem.java",
     "src/main/java/dev/godcraftisles/items/GodToolItem.java",
     "src/main/java/dev/godcraftisles/items/GodcraftTerritories.java",
+    "src/main/java/dev/godcraftisles/tools/GodcraftEditEngine.java",
     "src/main/java/dev/godcraftisles/client/IslandSettingsScreen.java",
     "src/main/java/dev/godcraftisles/client/GodcraftIslesClient.java",
 ]
@@ -183,6 +187,23 @@ if territory_path.is_file():
         if token not in territory_code:
             errors.append(f"Territory data source is missing persistence behavior: {token}")
 
+edit_engine_path = ROOT / "src/main/java/dev/godcraftisles/tools/GodcraftEditEngine.java"
+if edit_engine_path.is_file():
+    edit_engine = edit_engine_path.read_text(encoding="utf-8")
+    for token in (
+        "MAX_BLOCK_EDITS", "MAX_UNDO_OPERATIONS", "cycleArchitectMode",
+        "cycleShaperMode", "buildArchitect", "shapeTerrain", "undoLast",
+        "level.mayInteract(player, pos)", "level.hasChunkAt(pos)",
+        "level.getWorldBorder().isWithinBounds(pos)", "level.getBlockEntity(pos)",
+        "before.hasBlockEntity()", "after.hasBlockEntity()",
+        "Never leave a partially-built platform",
+    ):
+        if token not in edit_engine:
+            errors.append(f"God Tools edit engine is missing safety behavior: {token}")
+    if "history.addLast(new UndoEntry(level, List.copyOf(applied)))" not in edit_engine:
+        errors.append("God Tools edit engine does not record successful edits for undo.")
+else:
+    errors.append("Missing God Tools edit engine source.")
 island_screen_path = ROOT / "src/main/java/dev/godcraftisles/client/IslandSettingsScreen.java"
 if island_screen_path.is_file():
     island_code = island_screen_path.read_text(encoding="utf-8")
@@ -209,4 +230,4 @@ if errors:
         print(f" - {error}")
     raise SystemExit(1)
 
-print(f"Resource validation passed: {len(json_data)} JSON files; custom island setup, upgraded settlements, terrain tools, and faction systems verified.")
+print(f"Resource validation passed: {len(json_data)} JSON files; island setup, settlements, validated God Tools, undo assets, and faction systems verified.")
