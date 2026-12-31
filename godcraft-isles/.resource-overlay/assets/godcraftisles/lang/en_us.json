@@ -54,5 +54,9 @@
   "message.godcraftisles.undo.none": "There is no recent God Tools operation to undo.",
   "message.godcraftisles.undo.wrong_world": "That undo belongs to another world. Return to the world where you made the edit.",
   "message.godcraftisles.undo.done": "Undo restored %s blocks. Unchanged or protected blocks were left alone.",
-  "item.godcraftisles.undo_wand": "Undo Wand"
+  "item.godcraftisles.undo_wand": "Undo Wand",
+  "message.godcraftisles.grove.mode": "Grove preset: %s.",
+  "message.godcraftisles.grove.planted": "Grove preset planted %s saplings.",
+  "message.godcraftisles.light.mode": "Lighting preset: %s.",
+  "message.godcraftisles.light.placed": "Lighting preset placed %s fixtures."
 }
