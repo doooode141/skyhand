@@ -23,7 +23,7 @@ The island diameter value is a **generator scale target**, not a promise that ev
 
 ## World-building tools
 
-All eleven listed utility tools are in the **Godcraft Isles: God Tools** creative tab and require Creative mode.
+All twelve listed utility tools are in the **Godcraft Isles: God Tools** creative tab and require Creative mode.
 
 | Tool | What it does |
 | --- | --- |
@@ -34,10 +34,10 @@ All eleven listed utility tools are in the **Godcraft Isles: God Tools** creativ
 | Clear Skies Wand | Clears rain and thunder. |
 | Rain Wand | Starts rain without thunder. |
 | Architect Wand | Builds a platform, bridge, or wall. Sneak-right-click cycles shapes. Put a normal building block in your offhand to use it as the main material; edges use polished andesite. Existing blocks are never overwritten. |
-| Light Wand | Places a 3×3 glowstone pattern in empty spaces around the clicked block. |
-| Grove Wand | Plants up to nine oak saplings in a spaced grove, checking the ground and sapling survival. |
+| Light Wand | Sneak-right-click cycles Lantern, Sea Lantern, Shroomlight, and Glowstone presets. Right-click places up to 25 fixtures on valid empty surface positions. |
+| Grove Wand | Sneak-right-click cycles Oak, Birch, Spruce, Jungle, and Cherry presets. Right-click plants up to 25 saplings on valid natural ground. |
 | Shaper Wand | Sneak-right-click cycles Smooth, Flatten, Raise, and Lower. Normal right-click reshapes nearby natural terrain by up to three blocks per use. Player-built blocks and block entities are protected. |
-| Undo Wand | Reverses the latest successful Architect or Shaper operation when the edited blocks have not since been changed. |
+| Undo Wand | Reverses the latest successful Architect, Shaper, Grove, or Light operation when edited blocks have not since been changed. |
 
 The old Water Wand item remains registered for compatibility, but is no longer included in the main creative tab.
 
@@ -47,7 +47,7 @@ The old Platform Wand item ID is retained, but its displayed name and behavior a
 
 The old Terraform Wand item ID is retained as **Shaper Wand**. Sneak-right-click cycles **Smooth → Flatten → Raise → Lower**. Each use works on a small radius and limits terrain changes to three blocks vertically. Only recognized natural terrain is modified.
 
-The new **Undo Wand** reverses the latest successful Architect or Shaper operation. It stores up to four recent operations per player. Undo only restores blocks that still match the state created by that operation, so it will not overwrite later player edits. Undo history is kept in server memory and is cleared when the server or world session ends; it is not a permanent world backup.
+The **Undo Wand** reverses the latest successful Architect, Shaper, Grove, or Light operation. It stores up to four recent operations per player. Undo only restores blocks that still match the state created by that operation, so it will not overwrite later player edits. Undo history is kept in server memory and is cleared when the server or world session ends; it is not a permanent world backup.
 
 ### Shared edit safety
 
@@ -96,7 +96,7 @@ A resource validator is available at scripts/validate_resources.py.
 ## Install and test
 
 1. Install Fabric Loader for Minecraft 26.3.
-2. Put godcraft-isles-0.10.0.jar and a matching Fabric API JAR in your mods folder.
+2. Put the latest Godcraft Isles JAR and a matching Fabric API JAR in your mods folder.
 3. Create a **new** world and select **Big Islands**.
 4. Open **Island Settings**, adjust the island profile and seed, then apply the settings.
 5. Find the **Godcraft Isles: God Tools** creative tab.
@@ -109,7 +109,7 @@ World-generation changes do not retroactively change already-generated chunks in
 ## Current limitations
 
 - The resource validator and GitHub build check source patterns, resources, and Java compilation. They do not replace a Minecraft client play-test.
-- Undo currently covers Architect and Shaper operations only, and its history is session-local.
-- Architect and Shaper have no on-screen preview in v0.10.0.
+- Undo history is session-local and resets when the server or world session ends.
+- Architect and Shaper have no on-screen preview yet.
 - The island scale options are relative generation targets; exact coast-to-coast measurements and spawn-on-land behavior still need in-game verification.
 - Villagers use vanilla AI. A custom economy, population growth, and more advanced faction behavior are still future work.
