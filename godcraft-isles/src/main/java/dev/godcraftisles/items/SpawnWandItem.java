@@ -3,6 +3,7 @@ package dev.godcraftisles.items;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EntitySpawnReason;
@@ -23,31 +24,33 @@ public final class SpawnWandItem extends Item {
         Level level = context.getLevel();
         var player = context.getPlayer();
         if (player == null) return InteractionResult.PASS;
+        if (level.isClientSide()) return InteractionResult.SUCCESS;
+        if (!(level instanceof ServerLevel serverLevel) || !(player instanceof ServerPlayer serverPlayer)) {
+            return InteractionResult.PASS;
+        }
 
         ItemStack selector = player.getOffhandItem();
         EntityType<?> selectedType = selector.getItem() instanceof SpawnEggItem
                 ? SpawnEggItem.getType(selector) : null;
 
         if (selectedType == null) {
-            if (!level.isClientSide()) player.displayClientMessage(
+            serverPlayer.sendSystemMessage(
                     Component.translatable("message.godcraftisles.spawn_wand.hold_egg"), true);
-            return level.isClientSide() ? InteractionResult.SUCCESS : InteractionResult.FAIL;
+            return InteractionResult.FAIL;
         }
         if (!player.getAbilities().instabuild) {
-            if (!level.isClientSide()) player.displayClientMessage(
+            serverPlayer.sendSystemMessage(
                     Component.translatable("message.godcraftisles.creative_only"), true);
-            return level.isClientSide() ? InteractionResult.SUCCESS : InteractionResult.FAIL;
+            return InteractionResult.FAIL;
         }
-        if (level.isClientSide()) return InteractionResult.SUCCESS;
-        if (!(level instanceof ServerLevel serverLevel)) return InteractionResult.PASS;
 
         var spawned = selectedType.spawn(serverLevel, selector, player, context.getClickedPos(),
                 EntitySpawnReason.SPAWN_ITEM_USE, true, true);
         if (spawned == null) {
-            player.displayClientMessage(Component.translatable("message.godcraftisles.spawn_wand.failed"), true);
+            serverPlayer.sendSystemMessage(Component.translatable("message.godcraftisles.spawn_wand.failed"), true);
             return InteractionResult.FAIL;
         }
-        player.displayClientMessage(Component.translatable(
+        serverPlayer.sendSystemMessage(Component.translatable(
                 "message.godcraftisles.spawn_wand.spawned", selectedType.getDescription()), true);
         return InteractionResult.SUCCESS;
     }

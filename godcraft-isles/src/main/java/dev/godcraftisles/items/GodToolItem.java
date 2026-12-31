@@ -5,7 +5,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.block.Blocks;
@@ -44,7 +43,7 @@ public final class GodToolItem extends Item {
         }
 
         if (!player.getAbilities().instabuild) {
-            return message(player, "message.godcraftisles.creative_only", InteractionResult.FAIL);
+            return message(serverPlayer, "message.godcraftisles.creative_only", InteractionResult.FAIL);
         }
 
         BlockPos clicked = context.getClickedPos();
@@ -52,19 +51,19 @@ public final class GodToolItem extends Item {
             case HEAL -> {
                 player.setHealth(player.getMaxHealth());
                 player.setRemainingFireTicks(0);
-                yield message(player, "message.godcraftisles.heal", InteractionResult.SUCCESS);
+                yield message(serverPlayer, "message.godcraftisles.heal", InteractionResult.SUCCESS);
             }
             case NOURISH -> {
                 serverPlayer.getFoodData().setFoodLevel(20);
                 serverPlayer.getFoodData().setSaturation(20.0F);
-                yield message(player, "message.godcraftisles.nourish", InteractionResult.SUCCESS);
+                yield message(serverPlayer, "message.godcraftisles.nourish", InteractionResult.SUCCESS);
             }
             case FLIGHT -> {
                 var abilities = serverPlayer.getAbilities();
                 abilities.mayfly = !abilities.mayfly;
                 if (!abilities.mayfly) abilities.flying = false;
                 serverPlayer.onUpdateAbilities();
-                yield message(player, abilities.mayfly
+                yield message(serverPlayer, abilities.mayfly
                         ? "message.godcraftisles.flight.enabled"
                         : "message.godcraftisles.flight.disabled", InteractionResult.SUCCESS);
             }
@@ -72,15 +71,15 @@ public final class GodToolItem extends Item {
                 BlockPos destination = clicked.above();
                 serverPlayer.teleportTo(destination.getX() + 0.5,
                         destination.getY(), destination.getZ() + 0.5);
-                yield message(player, "message.godcraftisles.teleport", InteractionResult.SUCCESS);
+                yield message(serverPlayer, "message.godcraftisles.teleport", InteractionResult.SUCCESS);
             }
             case CLEAR_SKY -> {
                 serverLevel.getServer().setWeatherParameters(6000, 0, false, false);
-                yield message(player, "message.godcraftisles.clear_sky", InteractionResult.SUCCESS);
+                yield message(serverPlayer, "message.godcraftisles.clear_sky", InteractionResult.SUCCESS);
             }
             case RAIN -> {
                 serverLevel.getServer().setWeatherParameters(0, 6000, true, false);
-                yield message(player, "message.godcraftisles.rain", InteractionResult.SUCCESS);
+                yield message(serverPlayer, "message.godcraftisles.rain", InteractionResult.SUCCESS);
             }
             case PLATFORM -> {
                 int placed = 0;
@@ -94,7 +93,7 @@ public final class GodToolItem extends Item {
                         }
                     }
                 }
-                yield message(player, "message.godcraftisles.platform", InteractionResult.SUCCESS,
+                yield message(serverPlayer, "message.godcraftisles.platform", InteractionResult.SUCCESS,
                         Integer.toString(placed));
             }
             case LIGHT -> {
@@ -103,9 +102,9 @@ public final class GodToolItem extends Item {
                 if (serverLevel.getBlockState(placePos).isAir()
                         && serverLevel.mayInteract(player, placePos)
                         && serverLevel.setBlockAndUpdate(placePos, Blocks.GLOWSTONE.defaultBlockState())) {
-                    yield message(player, "message.godcraftisles.light", InteractionResult.SUCCESS);
+                    yield message(serverPlayer, "message.godcraftisles.light", InteractionResult.SUCCESS);
                 }
-                yield message(player, "message.godcraftisles.no_space", InteractionResult.FAIL);
+                yield message(serverPlayer, "message.godcraftisles.no_space", InteractionResult.FAIL);
             }
             case TREE -> {
                 BlockPos placePos = clicked.above();
@@ -114,29 +113,29 @@ public final class GodToolItem extends Item {
                         && sapling.canSurvive(serverLevel, placePos)
                         && serverLevel.mayInteract(player, placePos)
                         && serverLevel.setBlockAndUpdate(placePos, sapling)) {
-                    yield message(player, "message.godcraftisles.tree", InteractionResult.SUCCESS);
+                    yield message(serverPlayer, "message.godcraftisles.tree", InteractionResult.SUCCESS);
                 }
-                yield message(player, "message.godcraftisles.no_space", InteractionResult.FAIL);
+                yield message(serverPlayer, "message.godcraftisles.no_space", InteractionResult.FAIL);
             }
             case WATER -> {
                 BlockPos placePos = clicked.relative(context.getClickedFace());
                 if (serverLevel.getBlockState(placePos).isAir()
                         && serverLevel.mayInteract(player, placePos)
                         && serverLevel.setBlockAndUpdate(placePos, Blocks.WATER.defaultBlockState())) {
-                    yield message(player, "message.godcraftisles.water", InteractionResult.SUCCESS);
+                    yield message(serverPlayer, "message.godcraftisles.water", InteractionResult.SUCCESS);
                 }
-                yield message(player, "message.godcraftisles.no_space", InteractionResult.FAIL);
+                yield message(serverPlayer, "message.godcraftisles.no_space", InteractionResult.FAIL);
             }
         };
     }
 
-    private static InteractionResult message(Player player, String key, InteractionResult result) {
-        player.displayClientMessage(Component.translatable(key), true);
+    private static InteractionResult message(ServerPlayer player, String key, InteractionResult result) {
+        player.sendSystemMessage(Component.translatable(key), true);
         return result;
     }
 
-    private static InteractionResult message(Player player, String key, InteractionResult result, Object argument) {
-        player.displayClientMessage(Component.translatable(key, argument), true);
+    private static InteractionResult message(ServerPlayer player, String key, InteractionResult result, Object argument) {
+        player.sendSystemMessage(Component.translatable(key, argument), true);
         return result;
     }
 }

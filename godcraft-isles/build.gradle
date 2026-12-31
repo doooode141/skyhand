@@ -61,6 +61,10 @@ java {
     withSourcesJar()
 }
 
+tasks.named("sourcesJar").configure {
+    dependsOn(tasks.named("extractWorldgenResources"))
+}
+
 base {
     archivesName = "godcraft-isles"
 }
