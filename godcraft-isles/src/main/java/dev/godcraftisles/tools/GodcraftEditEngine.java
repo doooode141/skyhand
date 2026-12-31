@@ -195,6 +195,30 @@ public final class GodcraftEditEngine {
         return changedBlocks < 0 ? changedBlocks : (changedBlocks == 0 ? 0 : countChangedColumns(plan));
     }
 
+    /** Applies a bounded, prevalidated nature/lighting plan and records it for Undo. */
+    public static int applyNaturePlan(ServerLevel level, ServerPlayer player,
+                                      Map<BlockPos, BlockState> requested) {
+        if (requested.isEmpty() || requested.size() > 25) return 0;
+        EditPlan plan = new EditPlan();
+        for (Map.Entry<BlockPos, BlockState> edit : requested.entrySet()) {
+            BlockPos pos = edit.getKey();
+            BlockState state = edit.getValue();
+            if (!level.hasChunkAt(pos)
+                    || !level.getWorldBorder().isWithinBounds(pos)
+                    || pos.getY() < level.getMinY()
+                    || pos.getY() >= level.getMaxY()
+                    || !level.mayInteract(player, pos)
+                    || level.getBlockEntity(pos) != null
+                    || !level.getBlockState(pos).isAir()
+                    || state.hasBlockEntity()
+                    || !state.canSurvive(level, pos)) {
+                return -1;
+            }
+            plan.put(pos, state);
+        }
+        return apply(level, player, plan);
+    }
+
     public static int undoLast(ServerLevel level, ServerPlayer player) {
         Deque<UndoEntry> history = undoHistory.get(player.getUUID());
         if (history == null || history.isEmpty()) return 0;
