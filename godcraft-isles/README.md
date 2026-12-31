@@ -1,6 +1,6 @@
 # Godcraft Isles
 
-A Fabric mod for **Minecraft Java 26.3**. Godcraft Isles is being developed around large island worlds, world-building tools, settlements, and player-created factions.
+A Fabric mod for **Minecraft Java 26.3**. Godcraft Isles combines large island worlds, server-safe creative tools, settlements, and player-created factions.
 
 ## Big Islands world setup
 
@@ -33,12 +33,33 @@ All ten main utility tools are in the **Godcraft Isles: God Tools** creative tab
 | Teleport Wand | Teleports you just above the block you click. |
 | Clear Skies Wand | Clears rain and thunder. |
 | Rain Wand | Starts rain without thunder. |
-| Platform Wand | Builds a 9×9 stone-brick platform with a polished-andesite border above the clicked block, filling air only. |
+| Architect Wand | Builds a platform, bridge, or wall. Sneak-right-click cycles shapes. Put a normal building block in your offhand to use it as the main material; edges use polished andesite. Existing blocks are never overwritten. |
 | Light Wand | Places a 3×3 glowstone pattern in empty spaces around the clicked block. |
 | Grove Wand | Plants up to nine oak saplings in a spaced grove, checking the ground and sapling survival. |
-| Terraform Wand | Smooths a 17×17 patch of natural terrain toward the clicked surface height, blending the edges and avoiding player-built blocks. |
+| Shaper Wand | Sneak-right-click cycles Smooth, Flatten, Raise, and Lower. Normal right-click reshapes nearby natural terrain by up to three blocks per use. Player-built blocks and block entities are protected. |
 
 The old Water Wand item remains registered for compatibility, but is no longer included in the main creative tab.
+
+## God Tools v0.10.0 — Architect, Shaper and Undo
+
+The old Platform Wand item ID is retained, but its displayed name and behavior are now **Architect Wand**. Its default mode builds a 9×9 platform. Sneak-right-click cycles **Platform → Bridge → Wall**. A regular block in the offhand becomes the main building material; polished andesite is used for borders. If any target position is obstructed or in an unloaded chunk, the entire structure is cancelled before it places blocks.
+
+The old Terraform Wand item ID is retained as **Shaper Wand**. Sneak-right-click cycles **Smooth → Flatten → Raise → Lower**. Each use works on a small radius and limits terrain changes to three blocks vertically. Only recognized natural terrain is modified.
+
+The new **Undo Wand** reverses the latest successful Architect or Shaper operation. It stores up to four recent operations per player. Undo only restores blocks that still match the state created by that operation, so it will not overwrite later player edits. Undo history is kept in server memory and is cleared when the server or world session ends; it is not a permanent world backup.
+
+### Shared edit safety
+
+Architect and Shaper use a shared server-side edit pipeline:
+
+1. Calculate the complete block-change plan before modifying the world.
+2. Enforce a maximum of 4,096 block edits per operation.
+3. Check Creative mode at the tool entry point, and check interaction permission at every affected position.
+4. Refuse unloaded chunks, positions outside the world border or build height, block entities, and non-natural/player-built blocks.
+5. Validate the complete plan before applying the first edit.
+6. Record original block states for Undo. If an edit unexpectedly fails during application, previously applied edits are rolled back.
+
+These tools run on the logical server. Sneak-use mode selections are session-local and reset when the player leaves the server. The first version has no visual preview screen yet; action-bar messages report the active mode and result.
 
 ## Settlement Wand
 
@@ -74,11 +95,11 @@ A resource validator is available at scripts/validate_resources.py.
 ## Install and test
 
 1. Install Fabric Loader for Minecraft 26.3.
-2. Put godcraft-isles-0.9.0.jar and a matching Fabric API JAR in your mods folder.
+2. Put godcraft-isles-0.10.0.jar and a matching Fabric API JAR in your mods folder.
 3. Create a **new** world and select **Big Islands**.
 4. Open **Island Settings**, adjust the island profile and seed, then apply the settings.
 5. Find the **Godcraft Isles: God Tools** creative tab.
-6. Try Terraform, Platform, Grove, and Light to build up an island.
+6. Try Architect, Shaper, Grove, Light, and Undo to build and edit an island.
 7. Use the Settlement Wand on reasonably open terrain.
 8. Use the Territory Wand and Diplomacy Wand with scoreboard teams to test the faction systems.
 
@@ -86,6 +107,8 @@ World-generation changes do not retroactively change already-generated chunks in
 
 ## Current limitations
 
-- The resource validator and GitHub build check syntax, resources, and Java compilation. They do not replace a Minecraft client play-test.
+- The resource validator and GitHub build check source patterns, resources, and Java compilation. They do not replace a Minecraft client play-test.
+- Undo currently covers Architect and Shaper operations only, and its history is session-local.
+- Architect and Shaper have no on-screen preview in v0.10.0.
 - The island scale options are relative generation targets; exact coast-to-coast measurements and spawn-on-land behavior still need in-game verification.
 - Villagers use vanilla AI. A custom economy, population growth, and more advanced faction behavior are still future work.
