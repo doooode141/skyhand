@@ -58,5 +58,6 @@
   "message.godcraftisles.grove.mode": "Grove preset: %s.",
   "message.godcraftisles.grove.planted": "Grove preset planted %s saplings.",
   "message.godcraftisles.light.mode": "Lighting preset: %s.",
-  "message.godcraftisles.light.placed": "Lighting preset placed %s fixtures."
+  "message.godcraftisles.light.placed": "Lighting preset placed %s fixtures.",
+  "message.godcraftisles.operation.empty": "No valid empty positions were found for this preset."
 }
