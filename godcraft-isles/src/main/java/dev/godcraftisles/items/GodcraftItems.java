@@ -16,7 +16,7 @@ public final class GodcraftItems {
     public static final Item TELEPORT_WAND = register("teleport_wand", GodToolItem.Action.TELEPORT);
     public static final Item CLEAR_SKY_WAND = register("clear_sky_wand", GodToolItem.Action.CLEAR_SKY);
     public static final Item RAIN_WAND = register("rain_wand", GodToolItem.Action.RAIN);
-    public static final Item PLATFORM_WAND = register (platform_wand", GodToolItem.Action.PLATFORM);
+    public static final Item PLATFORM_WAND = register("platform_wand", GodToolItem.Action.PLATFORM);
     public static final Item LIGHT_WAND = register("light_wand", GodToolItem.Action.LIGHT);
     public static final Item TREE_WAND = register("tree_wand", GodToolItem.Action.TREE);
     public static final Item WATER_WAND = register("water_wand", GodToolItem.Action.WATER);

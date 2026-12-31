@@ -44,7 +44,7 @@ Block placement is performed by the server and checks build interaction permissi
 
 ## Build
 
-Install JDK 25 and Gradle 9.9.4, then run `gradle build`. The output JAR is written to `build/libs/`. The build task extracts `worldgen-resources.zip` and `godcraftisles-resources.zip` into `src/main/resources` before processing resources.
+Install JDK 25 and Gradle 9.9.4, then run `gradle build`. The output JAR is written to `build/libs/`. The build task extracts `worldgen-resources.zip` and `godcraftisles-resources.zip`, then copies the tracked `.resource-overlay/` assets into `src/main/resources` before processing resources.
 
 A local resource validator is available:
 
