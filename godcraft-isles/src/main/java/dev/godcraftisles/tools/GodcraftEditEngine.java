@@ -10,6 +10,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
 
+import java.lang.ref.WeakReference;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;
@@ -29,6 +30,7 @@ import java.util.UUID;
 public final class GodcraftEditEngine {
     public static final int MAX_BLOCK_EDITS = 4096;
     private static final int MAX_UNDO_OPERATIONS = 4;
+    private static final int MAX_HISTORY_PLAYERS = 128;
     private static final int SHAPER_RADIUS = 6;
 
     private static final ArchitectMode[] ARCHITECT_MODES = ArchitectMode.values();
@@ -43,7 +45,7 @@ public final class GodcraftEditEngine {
     private enum ShaperMode { SMOOTH, FLATTEN, RAISE, LOWER }
 
     private record Delta(BlockPos position, BlockState before, BlockState after) { }
-    private record UndoEntry(ServerLevel level, List<Delta> deltas) { }
+    private record UndoEntry(WeakReference<ServerLevel> level, List<Delta> deltas) { }
 
     private static final class EditPlan {
         private final LinkedHashMap<BlockPos, BlockState> edits = new LinkedHashMap<>();
@@ -189,7 +191,7 @@ public final class GodcraftEditEngine {
         if (history == null || history.isEmpty()) return 0;
 
         UndoEntry entry = history.peekLast();
-        if (entry.level() != level) return -1;
+        if (entry.level().get() != level) return -1;
 
         history.removeLast();
         int restored = 0;
@@ -313,8 +315,18 @@ public final class GodcraftEditEngine {
             applied.add(delta);
         }
 
-        Deque<UndoEntry> history = undoHistory.computeIfAbsent(player.getUUID(), ignored -> new ArrayDeque<>());
-        history.addLast(new UndoEntry(level, List.copyOf(applied)));
+        UUID playerId = player.getUUID();
+        Deque<UndoEntry> history = undoHistory.get(playerId);
+        if (history == null) {
+            if (undoHistory.size() >= MAX_HISTORY_PLAYERS) {
+                UUID oldestTrackedPlayer = undoHistory.keySet().stream().findFirst().orElse(null);
+                if (oldestTrackedPlayer != null) undoHistory.remove(oldestTrackedPlayer);
+            }
+            history = undoHistory.computeIfAbsent(playerId, ignored -> new ArrayDeque<>());
+        }
+        // Never let an undo entry from a previous single-player world/server leak into this world.
+        history.removeIf(entry -> entry.level().get() != level);
+        history.addLast(new UndoEntry(new WeakReference<>(level), List.copyOf(applied)));
         while (history.size() > MAX_UNDO_OPERATIONS) history.removeFirst();
         return applied.size();
     }
